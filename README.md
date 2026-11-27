@@ -5,7 +5,8 @@ MasterBiker es un taller de bicicletas (Empresa ficticia) el cual necesitaba de 
 La solicitud de esta pagina es para mejorar la toma de requerimientos de las bicicletas, 
 tomar una hora de reparación, compra de respuestas, ver el estado de la reparación, entre otros.
 
-El estilo de esta aplicación es basada a la IA generativa, de forma que se considere como una pagina web para una tienda profesional
+El estilo de esta aplicación es basada a la IA generativa, de forma que se considere como una pagina web para una tienda profesional,
+se puede extraer el codigo del estilo dentro del proyecto en cada uno de los modulos template.
 
 A continuación se muestra un un poco de lo que se encuentra desarrollado en este proyecto: 
 

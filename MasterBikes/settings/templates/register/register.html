@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>Registro</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm"
+        crossorigin="anonymous"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        body{
+            background-repeat: no repeat;
+            background-size: cover;
+            background-attachment: fixed;
+            align-items: center;
+            justify-self: bold;
+        }
+        .register{
+            border: 2px solid rgb(0, 0, 0);
+            margin-left: 50px;
+            margin-right: 1px;
+            margin-top: 80px;
+            background:linear-gradient(rgba(5,7,12,0.75), transparent);
+            width: 500px;
+            border-radius: 20px 20px;
+        }
+        .form{
+            margin: 12px;
+
+        }
+        .mt-5{
+            margin-bottom: 50px;
+            margin-top: 10px;
+            text-align: center;
+            font-size: 60px;
+            color: rgb(255, 255, 255);
+            text-shadow: 3px 3px rgb(145, 138, 138);
+            font-family: "Dancing Script", cursive;
+            font-optical-sizing: auto;
+            font-weight: <weight>;
+            font-style: normal;
+        }
+        .text{
+            margin-bottom: auto;
+        }
+        .inputs{
+            width: 1000px;
+        }
+        .display{
+            display: inline-block;
+            margin-left: 50px;
+            color:white;
+        }
+        .text1{
+            margin-left: 20px;
+            margin-bottom: auto;
+        }
+        .text2{
+            margin-left: 20px;
+            margin-bottom: auto;
+        }
+        .text3{
+            margin-left: 50px;
+            margin-bottom: auto;
+        }
+        .text4{
+            margin-left: 20px;
+            margin-bottom: auto;
+        }
+        button{
+            margin-left: 215px;
+            margin-top: 20px;
+        }
+        .btn{
+            margin-left: 215px;
+            margin-top: 20px;
+            color:white;
+        }
+    </style>
+</head>
+<body style="background-image: url('{% static 'imagenes/Portadalogin.jpg'%}');">
+    <div class="register">
+        <div class="container">
+            <div class="form">
+                <h2 class="mt-5">Registro de cuenta</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div>
+                    <div class="display">
+                        <p class="text1">Nombre de usuario</p>
+                        <label class="t1">{{form.username}}</label>
+                    </div>
+                    <div class="display">
+                        <p class="text2">Correo Electronico</p>
+                        <p class="t1">{{form.email}}</p>
+                    </div>
+                    <div class="display">
+                        <p class="text3">Contraseña</p>
+                        <p class="t1">{{form.password2}}</p>
+                    </div>
+                    <div class="display">
+                        <p class="text4">Repita su contraseña</p>
+                        <p class="t1">{{form.password1}}</p>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Registrarse</button>
+                <div class="content">
+                    <Script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></Script>
+                            {% if messages %}
+                                {% for m in messages %}
+                                    <script>
+                                        Swal.fire({
+                                            "title":"Se ha creado correctamente",
+                                            "text":"{{m}}",
+                                            "icon":"success"
+                                        })
+                                    </script>
+                                {% endfor %}
+                            {% endif %}
+                </div>
+            </form>
+            <a class="btn" href="../login"> Iniciar Sesion</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

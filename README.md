@@ -9,9 +9,7 @@ Para mas información de lo desarrollado puede ingresar al siguiente link en don
 de las interfaces creadas:
 
 * INICIO DE SESION:
-  <img width="500" height="500" alt="Inicio de sesión" src="https://github.com/user-attachments/assets/62ff8f35-4767-495e-bd97-7cbd6ecc6ffb" />
-*
-  
+<img width="1442" height="962" alt="Inicio de sesión" src="https://github.com/user-attachments/assets/32fc2aeb-a8f7-4c99-a8a0-a3133b388c0e" /> 
 * REGISTRO DE CUENTA Y VALIDACION DE CUENTA CREADA
   <img width="500" height="500" alt="Registro de cuenta" src="https://github.com/user-attachments/assets/eda95e0a-eec1-48bb-a350-c15a6ec85bf1" />
   

@@ -1,217 +1,451 @@
 <!DOCTYPE html>
-{% load static%}
-{% block js %}
-        <script>
-            function eliminar_Arriendo(id){
-                    Swal.fire(
-                        {
-                            "title":"¿Estas seguro?",
-                            "text":"Esta acción no se puede deshacer",
-                            "icon":"question",
-                            "showCancelButton": true,
-                            "cancelButtonText":"No, cancelar",
-                            "confirmButtonText":"Si, eliminar",
-                            "revesarButton": true
-                        })
-                        .then(function(result){
-                            if(result.isConfirmed){
-                               window.location.href="/eliminar-Arriendo/"+id+"/"
-                            }
-                        })
-                }
-        </script>
-
-{% endblock %}
-<html>
+{% load static %}
+<html lang="es">
 
 <head>
-    <title>Home</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de Arriendos | MisterBikes</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-        crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    {% block js %}
+    <script>
+        function eliminar_Arriendo(id) {
+            Swal.fire({
+                "title": "¿Estás seguro?",
+                "text": "Esta acción no se puede deshacer",
+                "icon": "question",
+                "showCancelButton": true,
+                "cancelButtonText": "No, cancelar",
+                "confirmButtonText": "Sí, eliminar",
+                "reverseButtons": true
+            })
+            .then(function(result) {
+                if (result.isConfirmed) {
+                    window.location.href = "/eliminar-Arriendo/" + id + "/";
+                }
+            });
+        }
+    </script>
+    {% endblock %}
 
     <style>
+        :root {
+            --primary: #f97316;
+            --primary-hover: #ea580c;
+            --bg-main: #0f172a;
+            --bg-secondary: #1e293b;
+            --glass-bg: rgba(15, 23, 42, 0.78);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
         body {
-            background-color: #42576b;
+            min-height: 100vh;
+            background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.12), transparent 45%), var(--bg-main);
+            color: var(--text-main);
+            overflow-x: hidden;
         }
 
-        #side_nav {
-            background: rgb(40, 35, 35);
-            width: 250px;
-            width: 250px;
-        }
-        .fs-4 {
-            color: white;
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 56px);
+            width: 100%;
         }
 
-        .btn {
-            color: white;
-        }
-
-        hr.h-color {
-            background: white;
-        }
-
-        .menu li.active {
-            background: white;
-            border-radius: 8px;
-        }
-
-        .menu li.active a,
-        .menu li.active a:hover {
-            color: black
-        }
-
-        .menu li a {
-            color: white
-        }
-
-        .fa-bicycle {
-            font-size: 30px;
-            color: rgb(246, 255, 0)
-        }
-
-        .fa-tools {
-            font-size: 30px;
-            color: rgb(250, 103, 235)
-        }
-
-        .fa-percentage {
-            font-size: 30px;
-            color: rgb(28, 135, 228);
-        }
+        /* Sidebar estilo MisterBikes */
         .sidebar {
-        width: 250px;
-        height: 772px;
-        background-color: #2c3e50;
-        color: white;
-        display: flex;
-        flex-direction: column;
-        padding: 15px;
-        border: solid 3px black;
+            width: 280px;
+            min-width: 280px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-right: 1px solid var(--glass-border);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+            gap: 0.35rem;
+            transition: transform 0.25s ease;
         }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding: 0 0.5rem 0.75rem 0.5rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .sidebar h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar h2::before {
+            content: "";
+            width: 8px;
+            height: 20px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, var(--primary), #fb923c);
+            display: inline-block;
+        }
+
         .sidebar a {
-        color: white;
-        text-decoration: none;
-        padding: 10px;
-        border-radius: 5px;
-        transition: background-color 0.3s;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0.65rem 0.85rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
         }
+
+        .sidebar a i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.05rem !important;
+            margin-top: 0 !important;
+            flex-shrink: 0;
+        }
+
         .sidebar a:hover {
-            background-color: #8a8ba3;
-            border: 1px solid rgb(255, 255, 255);
+            color: #ffffff;
+            background: rgba(249, 115, 22, 0.14);
+            border-color: rgba(249, 115, 22, 0.35);
+            transform: translateX(3px);
         }
-        h2 {
-        font-family: 'Montserrat', sans-serif;
-        font-size: 2.5rem;
-        color: #ffffff;
-        text-align: center;
-        margin-top: 50px;
-        border-bottom: 2px solid #ca6565;
-        display: inline-block;
-        padding-bottom: 10px;
+
+        /* Área principal */
+        .page-main {
+            flex: 1;
+            padding: 2rem;
+            min-width: 0;
         }
-        .navbar{
-            background-color: #42576b;
+
+        .history-panel {
+            width: 100%;
+            max-width: 1220px;
+            margin: 0 auto;
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        .history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-bottom: 1.25rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .history-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .history-badge-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), #fb923c);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 8px 20px -4px rgba(249, 115, 22, 0.45);
+        }
+
+        .history-title-group h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin: 0;
+        }
+
+        .history-title-group p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 0.15rem 0 0 0;
+        }
+
+        .brand-pill {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fdba74;
+            background: rgba(249, 115, 22, 0.14);
+            border: 1px solid rgba(249, 115, 22, 0.35);
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+        }
+
+        /* Tabla glassmorphism */
+        .mb-history-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            color: var(--text-main);
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .mb-history-table thead th {
+            background: rgba(30, 41, 59, 0.92);
+            color: #f8fafc;
+            font-weight: 700;
+            font-size: 0.88rem;
+            padding: 0.95rem 1rem;
+            border-bottom: 1px solid var(--glass-border);
+            white-space: nowrap;
+        }
+
+        .mb-history-table tbody td {
+            padding: 0.95rem 1rem;
+            color: #e2e8f0;
+            font-size: 0.92rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            vertical-align: middle;
+        }
+
+        .mb-history-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .mb-history-table tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .action-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            transition: all 0.15s ease;
+        }
+
+        .action-edit {
+            background: rgba(249, 115, 22, 0.16);
+            color: #fdba74;
+        }
+
+        .action-edit:hover {
+            background: var(--primary);
+            color: #ffffff;
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+
+        .action-delete {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fca5a5;
+        }
+
+        .action-delete:hover {
+            background: #ef4444;
+            color: #ffffff;
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+
+        .empty-history {
+            background: rgba(249, 115, 22, 0.12);
+            border: 1px solid rgba(249, 115, 22, 0.35);
+            color: #fed7aa;
+            border-radius: 14px;
+            padding: 1.25rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .mobile-toggle-btn {
+            display: none;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 0.45rem 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            align-self: flex-start;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        @media (max-width: 992px) {
+            .mobile-toggle-btn {
+                display: inline-flex;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                z-index: 1050;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .history-panel {
+                padding: 1.35rem;
+            }
         }
     </style>
 </head>
 
 <body>
     {% include 'home/navbar.html' %}
-    <div class="main-container d-flex" style="border: 3px solid white; ">
-        <div class="sidebar">
-            <h2>Servicios</h2>
-            <a href="../home" class="text-decoration-none d-block"><i class="fal fa-home fa-2x" style="color: blue;"></i>Home</a></li> 
-            <a href="../arrendarBicicleta/"><i
-                class="fas fa-bicycle"></i> Arriendo de bicicletas</a>
-            <a href="../reparacionBicicleta/" class="text-decoration-none d-block"><i
-                class="fas fa-tools"></i> Reparaciones</a>
-            <a href="../listadoPromoción/" class="text-decoration-none d-block"><i
-                class="fas fa-fire fa-2x " style='color:#eb6522'></i> Promociones</a>
-            <a href="../listadoOfertas/" class="text-decoration-none d-block"><i
-                class='fas fa-percentage fa-2x' style='color:#ff0505'></i> Ofertas</a>
-            <a href="../listadoProducto/" class="text-decoration-none d-block"><i 
-                class='fas fa-store fa-lg' style='color:#908c7f'></i>Productos</a>
-            <a href="../historialReparacion/" class="text-decoration-none d-block"><i
-                class='fas fa-arrow-alt-circle-down fa-lg' style="color: brown; margin-top: 10px;"></i>Historial de reparación</a>
-            <a href="../seguimiento/" class="text-decoration-none d-block"><i 
-                class='fas fa-search-location fa-2x' style='color:#20c997'></i></i>Seguimiento</a>
-        </div>
-        <div style="background: #42576b;">
-            <nav class="navbar">
-                <div class="container-fluid">
-                    <a class="navbar-brand" href="#"></a>
-                    <div class="text" >
+
+    <div class="main-container">
+        <aside class="sidebar" id="sidebarMenu">
+            <div class="sidebar-header">
+                <h2>Servicios</h2>
+            </div>
+
+            <a href="../home"><i class="fal fa-home" style="color: #60a5fa;"></i> Home</a>
+            <a href="../arrendarBicicleta/"><i class="fas fa-bicycle" style="color: #f97316;"></i> Arriendo de bicicletas</a>
+            <a href="../reparacionBicicleta/"><i class="fas fa-tools" style="color: #fa67eb;"></i> Reparaciones</a>
+            <a href="../listadoPromoción/"><i class="fas fa-fire" style="color: #eb6522;"></i> Promociones</a>
+            <a href="../listadoOfertas/"><i class="fas fa-percentage" style="color: #ef4444;"></i> Ofertas</a>
+            <a href="../listadoProducto/"><i class="fas fa-store" style="color: #eab308;"></i> Productos</a>
+            <a href="../historialReparacion/"><i class="fas fa-arrow-alt-circle-down" style="color: #f87171;"></i> Historial de reparación</a>
+            <a href="../seguimiento/"><i class="fas fa-search-location" style="color: #20c997;"></i> Seguimiento</a>
+        </aside>
+
+        <main class="page-main">
+            <button type="button" class="mobile-toggle-btn" onclick="document.getElementById('sidebarMenu').classList.toggle('show')">
+                <i class="fas fa-bars"></i> Menú de servicios
+            </button>
+
+            <section class="history-panel">
+                <div class="history-header">
+                    <div class="history-title-group">
+                        <div class="history-badge-icon">
+                            <i class="fas fa-bicycle"></i>
+                        </div>
+                        <div>
+                            <h1>Historial de Arriendos</h1>
+                            <p>Consulta, modifica o elimina tus solicitudes de arriendo registradas</p>
+                        </div>
                     </div>
-                    {% if preguntas %}
+                    <span class="brand-pill">MisterBikes</span>
+                </div>
 
-        <table class="table table-striped table-inverse table-responsive" style="margin-left: 200px; margin-top: 30px;">
-            <thead class="thead-inverse">
-                <tr>
-                    <th>Tipo de bicicleta</th>
-                    <th>Periodo de arriendo</th>
-                    <th>Forma de pago</th>
-                    <th>Deposito de garantia</th>
-                    <th>Modificar</th>
-                    <th>Eliminar</th>
-                    
-                </tr>
-            </thead>
-            <tbody>
-                {% for p in preguntas %}
-                <tr>
-                    <td>{{p.tipo_bicicleta}}</td>
-                    <td>{{p.periodo_arriendo}}</td>
-                    <td>{{p.forma_pago}}</td>
-                    <td>{{p.deposito_garantia}}</td>
-                    
-                    <td class="text-center"><a href="/actualizarArriendo/{{ p.id }}">
-                        <i class='far fa-edit fa-2x' style='color:#6610f2'></i></i></td>
-                        
-                    <td class="text-center"><a href="#" onclick="eliminar_Arriendo({{p.id}})"><i
-                        class="bi bi-trash-fill"><i class='far fa-trash-alt fa-2x' style='color:#e52424'></i></i></td>
-                    
-                </tr> 
-                {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-
-        <div class="alert alert-warning text-center" role="alert" style="background-color: #42576b;">
-            <strong style="color: white; ">Sin arriendos registrados :(</strong>
-        </div>
-
-        {% endif %}
+                {% if preguntas %}
+                    <div class="table-responsive">
+                        <table class="mb-history-table">
+                            <thead>
+                                <tr>
+                                    <th>Tipo de bicicleta</th>
+                                    <th>Periodo de arriendo</th>
+                                    <th>Forma de pago</th>
+                                    <th>Depósito de garantía</th>
+                                    <th class="text-center">Modificar</th>
+                                    <th class="text-center">Eliminar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in preguntas %}
+                                <tr>
+                                    <td>{{ p.tipo_bicicleta }}</td>
+                                    <td>{{ p.periodo_arriendo }}</td>
+                                    <td>{{ p.forma_pago }}</td>
+                                    <td>{{ p.deposito_garantia }}</td>
+                                    <td class="text-center">
+                                        <a href="/actualizarArriendo/{{ p.id }}" class="action-icon-btn action-edit" title="Modificar arriendo">
+                                            <i class="far fa-edit"></i>
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="#" onclick="eliminar_Arriendo({{ p.id }}); return false;" class="action-icon-btn action-delete" title="Eliminar arriendo">
+                                            <i class="far fa-trash-alt"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     </div>
-                </nav>
-            </div>
-            <div class="content">
-                <Script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></Script>
-                        {% if messages %}
-                            {% for m in messages %}
-                                <script>
-                                    Swal.fire({
-                                        "title":"Se ha realizado la siguiente acción",
-                                        "text":"{{m}}",
-                                        "icon":"success"
-                                    })
-                                </script>
-                            {% endfor %}
-                        {% endif %}
-            </div>
-            <div id="contenido">
-                {% block contenido %}
-                {% endblock %}
-            </div>
-        
-</div>
+                {% else %}
+                    <div class="empty-history" role="alert">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        <strong>Sin arriendos registrados :(</strong>
+                    </div>
+                {% endif %}
 
+                <div id="contenido" class="mt-4">
+                    {% block contenido %}
+                    {% endblock %}
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+
+    {% if messages %}
+        {% for m in messages %}
+            <script>
+                Swal.fire({
+                    "title": "Se ha realizado la siguiente acción",
+                    "text": "{{ m|escapejs }}",
+                    "icon": "success"
+                });
+            </script>
+        {% endfor %}
+    {% endif %}
 </body>
 
 </html>

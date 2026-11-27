@@ -1,27 +1,200 @@
-{% load static%}
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand" href="#">
-            <img src="{% static 'imagenes/logoFerreteria.png' %}" alt="Logo" width="50" height="50" class="d-inline-block align-text-top">
-            <span class="ml-2">MasterBikes</span>
+{% load static %}
+<style>
+    .mb-navbar {
+        position: sticky;
+        top: 0;
+        z-index: 1040;
+        width: 100%;
+        padding: 0.7rem 1.75rem;
+        background: rgba(15, 23, 42, 0.84);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .mb-navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        width: 100%;
+    }
+
+    .mb-nav-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        color: #ffffff;
+        transition: opacity 0.2s ease;
+    }
+
+    .mb-nav-brand:hover {
+        opacity: 0.95;
+        color: #ffffff;
+        text-decoration: none;
+    }
+
+    .mb-nav-logo-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #0f172a;
+        font-size: 1.15rem;
+        box-shadow: 0 8px 18px -4px rgba(249, 115, 22, 0.5);
+    }
+
+    .mb-nav-brand-text {
+        font-size: 1.32rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: #ffffff;
+    }
+
+    .mb-nav-brand-text span {
+        color: #f97316;
+    }
+
+    .mb-nav-toggler {
+        display: none;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        border-radius: 10px;
+        padding: 0.42rem 0.7rem;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+
+    .mb-nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-left: auto;
+    }
+
+    .mb-nav-btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.5rem 0.95rem;
+        border-radius: 11px;
+        color: #cbd5e1;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        transition: all 0.2s ease;
+    }
+
+    .mb-nav-btn-ghost:hover {
+        color: #ffffff;
+        background: rgba(239, 68, 68, 0.16);
+        border-color: rgba(239, 68, 68, 0.42);
+        text-decoration: none;
+    }
+
+    .mb-nav-btn-cart {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.52rem 1.15rem;
+        border-radius: 999px;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        box-shadow: 0 8px 20px -5px rgba(249, 115, 22, 0.5);
+        transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .mb-nav-btn-cart:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 12px 24px -5px rgba(249, 115, 22, 0.65);
+        text-decoration: none;
+    }
+
+    .mb-cart-badge {
+        position: absolute;
+        top: -6px;
+        right: -4px;
+        min-width: 21px;
+        height: 21px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #9a3412;
+        border: 2px solid #fdba74;
+        color: #ffffff;
+        font-size: 0.72rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }
+
+    @media (max-width: 768px) {
+        .mb-navbar {
+            padding: 0.65rem 1rem;
+        }
+
+        .mb-nav-toggler {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mb-nav-actions {
+            display: none;
+            width: 100%;
+            justify-content: flex-end;
+            padding-top: 0.65rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .mb-nav-actions.open {
+            display: flex;
+        }
+    }
+</style>
+
+<nav class="mb-navbar">
+    <div class="mb-navbar-inner">
+        <a class="mb-nav-brand" href="../home/">
+            <span class="mb-nav-logo-box">
+                <i class="fas fa-bicycle"></i>
+            </span>
+            <span class="mb-nav-brand-text">Mister<span>Bikes</span></span>
         </a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
+
+        <button class="mb-nav-toggler" type="button" onclick="document.getElementById('mbNavActions').classList.toggle('open')" aria-label="Abrir menú">
+            <i class="fas fa-bars"></i>
         </button>
 
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav ml-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'user_logout' %}">
-                        <i class="fas fa-sign-out-alt mr-2"></i>Salir
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="../carrito/">
-                        <i class="fad fa-cart-plus mr-2 fa-lg"></i>Carrito
-                    </a>
-                </li>
-            </ul>
+        <div class="mb-nav-actions" id="mbNavActions">
+            <a class="mb-nav-btn-ghost" href="{% url 'user_logout' %}">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Salir</span>
+            </a>
+
+            <a class="mb-nav-btn-cart" href="../carrito/">
+                <i class="fad fa-cart-plus fa-lg"></i>
+                <span>Carrito</span>
+                {% if request.session.carrito %}
+                    <span class="mb-cart-badge">{{ request.session.carrito|length }}</span>
+                {% endif %}
+            </a>
         </div>
     </div>
 </nav>

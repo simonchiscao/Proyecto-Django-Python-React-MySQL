@@ -1,157 +1,376 @@
 <!DOCTYPE html>
 {% load static %}
-<html>
+<html lang="es">
 <head>
-    <title>Iniciar Sesión</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión | MisterBikes</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-4bw+/aepP/YC94hEpVNVgiZdgIC5+VKNBQNGCHeKRQN+PtmoHDEXuppvnDJzQIu9" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #f97316;
+            --primary-hover: #ea580c;
+            --glass-bg: rgba(15, 23, 42, 0.74);
+            --glass-border: rgba(255, 255, 255, 0.16);
+            --input-bg: rgba(255, 255, 255, 0.08);
+            --input-border: rgba(255, 255, 255, 0.2);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 2rem 6%;
+            color: var(--text-main);
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+        }
+
+        .inicioSesion {
+            width: 100%;
+            max-width: 440px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2.5rem 2.25rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+            animation: fadeUp 0.45s ease-out;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), #fb923c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.35rem;
+            box-shadow: 0 8px 20px -4px rgba(249, 115, 22, 0.5);
+        }
+
+        .brand-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #ffffff;
+        }
+
+        .brand-name span {
+            color: var(--primary);
+        }
+
+        .header-text {
+            margin-bottom: 1.5rem;
+        }
+
+        .header-text h2 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-bottom: 0.3rem;
+        }
+
+        .header-text p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .form-group {
+            margin-bottom: 1.15rem;
+        }
+
+        .form-group label.text {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 0.45rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i.field-icon {
+            position: absolute;
+            left: 14px;
+            font-size: 1rem;
+            color: #94a3b8;
+            pointer-events: none;
+            transition: color 0.2s ease;
+        }
+
+        .Nombre,
+        .Contraseña {
+            width: 100%;
+            padding: 0.8rem 2.75rem 0.8rem 2.6rem;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .Nombre::placeholder,
+        .Contraseña::placeholder {
+            color: #94a3b8;
+        }
+
+        .Nombre:focus,
+        .Contraseña:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
+        }
+
+        .input-wrapper:focus-within i.field-icon {
+            color: var(--primary);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 4px;
+            font-size: 1.05rem;
+            transition: color 0.2s ease;
+        }
+
+        .toggle-password:hover {
+            color: #ffffff;
+        }
+
+        .form-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.84rem;
+            margin-top: 0.25rem;
+            margin-bottom: 1.4rem;
+            color: var(--text-muted);
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .remember-me input[type="checkbox"] {
+            accent-color: var(--primary);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: #fdba74;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .forgot-link:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .buttonMandar {
+            width: 100%;
+            height: 46px;
+            border: none;
+            outline: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: #ffffff;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.45);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        .buttonMandar:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px -5px rgba(249, 115, 22, 0.6);
+        }
+
+        .buttonMandar:active {
+            transform: translateY(0);
+        }
+
+        .regis {
+            margin-top: 1.5rem;
+            padding-top: 1.15rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            text-align: center;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .textRegistrar {
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+            margin-left: 0.25rem;
+            transition: color 0.2s ease;
+        }
+
+        .textRegistrar:hover {
+            color: #fdba74;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                justify-content: center;
+                padding: 1.5rem;
+            }
+
+            .inicioSesion {
+                padding: 2rem 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body style="background-image: linear-gradient(90deg, rgba(9, 13, 22, 0.72) 0%, rgba(9, 13, 22, 0.3) 55%, rgba(9, 13, 22, 0.1) 100%), url('{% static 'imagenes/Portadalogin.jpg' %}');">
+    <main class="inicioSesion">
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="bi bi-bicycle"></i>
+            </div>
+            <div class="brand-name">Mister<span>Bikes</span></div>
+        </div>
+
+        <div class="header-text">
+            <h2>Iniciar Sesión</h2>
+            <p>Ingresa tus credenciales para acceder a tu cuenta</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="t1">
+                <div class="form-group">
+                    <label class="text" for="username">Nombre</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-person field-icon"></i>
+                        <input class="Nombre" type="text" name="usernamee" id="username" placeholder="Ingresa tu usuario" required autofocus>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="text" for="password">Contraseña</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock field-icon"></i>
+                        <input class="Contraseña" type="password" name="password" id="password" placeholder="••••••••" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword()" aria-label="Mostrar u ocultar contraseña">
+                            <i id="eye-icon" class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" name="remember">
+                        <span>Recordarme</span>
+                    </label>
+                    <a href="#" class="forgot-link">¿Olvidaste tu contraseña?</a>
+                </div>
+
+                {% if messages %}
+                    {% for m in messages %}
+                        <script>
+                            Swal.fire({
+                                "title": "No se ha podido iniciar su sesión",
+                                "text": "{{ m|escapejs }}",
+                                "icon": "error"
+                            });
+                        </script>
+                    {% endfor %}
+                {% endif %}
+
+                <div class="buttons">
+                    <button type="submit" class="buttonMandar">Iniciar</button>
+                </div>
+
+                <div class="regis">
+                    ¿Aún no tienes cuenta?
+                    <a class="textRegistrar" href="{% url 'register' %}">Regístrate Aquí!</a>
+                </div>
+            </div>
+        </form>
+    </main>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm"
         crossorigin="anonymous"></script>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
-    <style>
-        .inicioSesion{
-            border: 2px solid rgb(0, 0, 0);
-            margin-left: 50px;
-            margin-right: 1px;
-            margin-top: 80px;
-            background:linear-gradient(rgba(5,7,12,0.75), transparent);
-            width: 500px;
-            border-radius: 20px 20px;
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const icon = document.getElementById('eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
         }
-        .form{
-            margin: 2px;
-
-        }
-        .input{
-            margin-right: 100px;
-        }
-        .mt-5{
-            text-align: center;
-            font-size: 72px;
-            color: rgb(255, 255, 255);
-            text-shadow: 3px 3px rgb(0, 0, 0);
-            font-family: "Dancing Script", cursive;
-            font-optical-sizing: auto;
-            font-weight: <weight>;
-            font-style: normal;
-        }
-
-        .bajar{
-            padding-bottom: 15px;
-        }
-        .buttonMandar{
-            border:none;
-            outline:none;
-            height: 40px;
-            width: 340px;
-            margin-left: 50px;
-            background: white;
-            margin-top: 30px;
-            margin-bottom: 30px;
-            
-
-        }
-        .button{
-            border: 2px solid rgb(0, 0, 0);
-            border-radius: 5px 5px;
-            color: rgb(0, 0, 0);
-            background-color: rgb(91, 230, 89);
-            padding-top: 5px;
-            padding-bottom: 10px;
-            width: 90px;
-            text-decoration: none;
-        }
-        .text{
-            color: rgb(242, 200, 122);
-        }
-        h1{
-            margin-top: 40px;
-            margin-left: 40px;
-            font-size: 60px;
-            font-weight: bold;
-            color: rgb(242, 200, 122);
-            text-shadow: 5px 5px black;
-        }
-        .form-group{
-            padding-top: 20px;
-        }
-        body{
-            background-repeat: no repeat;
-            background-size: cover;
-            background-attachment: fixed;
-            align-items: center;
-            justify-self: bold;
-        }
-        .Nombre{
-            border:none;
-            border-bottom: 1px solid white;
-            background: transparent;
-            width: 450px;
-            color: white;
-        }
-        .Contraseña{
-            border:none;
-            border-bottom: 1px solid white;
-            background: transparent;
-            width: 450px;
-            color: white;
-        }
-        .textRegistrar{
-            text-decoration: none;
-            font-size: 20px;
-            line-height: 20px;
-            color:rgb(255, 255, 255);
-        }
-        .regis{
-            margin-bottom: 12px;
-        }
-
-    </style>    
-</head>
-<body style="background-image: url('{% static 'imagenes/Portadalogin.jpg'%}');">
-    <div class="inicioSesion">
-        <div class="container">
-            <div class="form">
-                <div class="bajar">
-                    <h2 class="mt-5">Iniciar Sesión</h2>
-                </div>
-                <form method="post">
-                    {% csrf_token %}
-                <div class="t1">
-                    <div class="form-group">
-                        <label class="text" for="username">Nombre</label>
-                    </div>
-                    <input class="Nombre"type="text" name="usernamee" id="username" class="form-control" required>
-                    <div class="form-group">
-                        <label class="text" for="password">Contraseña</label>
-                    </div>
-                    <input  class="Contraseña"type="password" name="password" id="password" class="form-control" required>
-                    <Script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></Script>
-                        {% if messages %}
-                            {% for m in messages %}
-                                <script>
-                                    Swal.fire({
-                                        "title":"No se ha podido iniciar su sesion",
-                                        "text":"{{m}}",
-                                        "icon":"error"
-                                    })
-                                </script>
-                            {% endfor %}
-                        {% endif %}
-                    <div class="buttons">
-                        <button type="submit" class="buttonMandar">Iniciar</button>
-                    </div>
-                    <div class="regis">
-                        <a class="textRegistrar" href="{% url 'register' %}">Registrate Aqui!</a>
-                    </div>
-                </div>
-            </form>
-            </div>
-        </div>
-    </div>
+    </script>
 </body>
 </html>

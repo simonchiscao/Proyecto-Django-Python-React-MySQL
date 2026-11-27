@@ -1,237 +1,464 @@
 <!DOCTYPE html>
-{% load static%}
-<html>
+{% load static %}
+<html lang="es">
 
 <head>
-    <title>Home</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arriendo de Bicicletas | MisterBikes</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-        crossorigin="anonymous"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <style>
-        body {
-            background-color: #42576b;
+        :root {
+            --primary: #f97316;
+            --primary-hover: #ea580c;
+            --bg-main: #0f172a;
+            --bg-secondary: #1e293b;
+            --glass-bg: rgba(15, 23, 42, 0.78);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --input-bg: rgba(255, 255, 255, 0.08);
+            --input-border: rgba(255, 255, 255, 0.2);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
         }
 
-        #side_nav {
-            background: rgb(40, 35, 35);
-            width: 250px;
-            width: 250px;
-        }
-        .fa-bicycle {
-            font-size: 30px;
-            color: rgb(246, 255, 0)
-        }
-
-        .fa-tools {
-            font-size: 30px;
-            color: rgb(250, 103, 235)
-        }
-
-        .fa-percentage {
-            font-size: 30px;
-            color: rgb(28, 135, 228);
-        }
-        .sidebar {
-        width: 250px;
-        height: 772px;
-        background-color: #2c3e50;
-        color: white;
-        display: flex;
-        flex-direction: column;
-        padding: 15px;
-        border: solid 3px black;
-        }
-        .sidebar a {
-        color: white;
-        text-decoration: none;
-        padding: 10px;
-        border-radius: 5px;
-        transition: background-color 0.3s;
-        }
-        .sidebar a:hover {
-        background-color: #8a8ba3;
-        border: 1px solid rgb(255, 255, 255);
-        }
-        h2 {
-        font-family: 'Montserrat', sans-serif;
-        font-size: 2.5rem;
-        color: #ffffff;
-        text-align: center;
-        margin-top: 50px;
-        border-bottom: 2px solid #ca6565;
-        display: inline-block;
-        padding-bottom: 10px;
-        }
-        #side_nav{
-            background: black;
-            min-width: 250px;
-            max-width: 250px;
-        }
-        .content{
-            min-height: 100vh;
-            width: 100px;
-        }
-        .fs-4{
-            color: white;
-        }
-        .btn{
-            color: white;
-        }
-       
-         .Titulo{
-            margin-left: 200px;
-         }
-         p{
-            margin-top: 50px;
-            margin-left: 50px;
-         }
-        p{
-            display: inline-block;
-            width: 180px;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-        }
-        
-        .formulario {
-            border: 3px solid rgb(53, 113, 201);
-            width: 15cm;
-            margin-left: 280px;
-            margin-top: 100px;
-            padding: 20px;
-            background: linear-gradient(rgba(5, 7, 12, 0.75), rgba(5, 7, 12, 0.75));
-            box-shadow: 0 0 10px rgb(67, 74, 86);
-            border-radius: 8px;
-        }
-        .formulario input[type="text"],
-        .formulario input[type="text"],
-        .formulario input[type="date"],
-        .formulario select {
-            width: 280px;
-            padding: 10px;
-            margin-bottom: 15px;
-            border: none;
-            border-radius: 4px;
+        * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
-            background-color: rgba(255, 255, 255, 0.8);
-            color: #333;
-            font-size: 16px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        .formulario input[type="text"]::placeholder,
-        .formulario input[type="text"]::placeholder,
-        .formulario input[type="date"]::placeholder,
-        .formulario select::placeholder {
-        color: #888;
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.12), transparent 45%), var(--bg-main);
+            color: var(--text-main);
+            overflow-x: hidden;
         }
-       .button{
-        border: 2px solid rgb(0, 0, 0);
-        border-radius: 5px 5px;
-        color: rgb(0, 0, 0);
-        background-color: rgb(91, 230, 89);
-        padding-top: 5px;
-        padding-bottom: 10px;
-        text-decoration: none;
+
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 56px);
+            width: 100%;
         }
-        .input{
-            margin-left: 500px;
+
+        /* Sidebar estilo MisterBikes */
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-right: 1px solid var(--glass-border);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+            gap: 0.35rem;
+            transition: transform 0.25s ease;
         }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding: 0 0.5rem 0.75rem 0.5rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .sidebar h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar h2::before {
+            content: "";
+            width: 8px;
+            height: 20px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, var(--primary), #fb923c);
+            display: inline-block;
+        }
+
+        .sidebar a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0.65rem 0.85rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar a i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.05rem !important;
+            margin-top: 0 !important;
+            flex-shrink: 0;
+        }
+
+        .sidebar a:hover {
+            color: #ffffff;
+            background: rgba(249, 115, 22, 0.14);
+            border-color: rgba(249, 115, 22, 0.35);
+            transform: translateX(3px);
+        }
+
+        /* Contenedor principal */
+        .page-main {
+            flex: 1;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-width: 0;
+        }
+
+        .formulario {
+            width: 100%;
+            max-width: 620px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 2.25rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+            animation: fadeUp 0.45s ease-out;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-bottom: 1.25rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .form-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .form-badge-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), #fb923c);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 8px 20px -4px rgba(249, 115, 22, 0.45);
+        }
+
+        .form-title-group h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin: 0;
+        }
+
+        .form-title-group p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 0.15rem 0 0 0;
+        }
+
+        .brand-pill {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fdba74;
+            background: rgba(249, 115, 22, 0.14);
+            border: 1px solid rgba(249, 115, 22, 0.35);
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+        }
+
+        .field-row {
+            margin-bottom: 1.15rem;
+        }
+
+        .field-row label.field-label {
+            display: block;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 0.45rem;
+        }
+
+        .formulario input[type="text"],
+        .formulario input[type="number"],
+        .formulario input[type="date"],
+        .formulario select,
+        .formulario textarea {
+            width: 100%;
+            padding: 0.78rem 1rem;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 0.94rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .formulario select option {
+            background: var(--bg-secondary);
+            color: #ffffff;
+        }
+
+        .formulario input::placeholder,
+        .formulario textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .formulario input:focus,
+        .formulario select:focus,
+        .formulario textarea:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
+        }
+
+        .field-errors {
+            list-style: none;
+            padding: 0;
+            margin: 0.35rem 0 0 0;
+            font-size: 0.8rem;
+            color: #fca5a5;
+        }
+
+        .form-actions {
+            margin-top: 1.65rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+
         .btn-lindo {
-        font-family: 'Montserrat', sans-serif;
-        font-size: 1rem;
-        font-weight: 500;
-        color: white;
-        background-color: #18bc9c;
-        border: none;
-        border-radius: 25px;
-        padding: 10px 30px;
-        text-align: center;
-        cursor: pointer;
-        transition: background-color 0.3s ease, transform 0.2s ease;
-        display: inline-block;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            height: 46px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            border: none;
+            border-radius: 12px;
+            padding: 0 1.75rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.45);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
         }
 
         .btn-lindo:hover {
-        background-color: #4abea7;
-        transform: scale(1.05);
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px -5px rgba(249, 115, 22, 0.6);
         }
 
         .btn-lindo:active {
-        background-color: #4abea7;
-        transform: scale(0.95);
+            transform: translateY(0);
+        }
+
+        .mobile-toggle-btn {
+            display: none;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 0.45rem 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            align-self: flex-start;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        @media (max-width: 992px) {
+            .mobile-toggle-btn {
+                display: inline-flex;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                z-index: 1050;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .formulario {
+                padding: 1.5rem;
+            }
         }
     </style>
 </head>
 
 <body>
     {% include 'home/navbar.html' %}
-    <div class="main-container d-flex" style="border: 3px solid white;">
-        <div class="sidebar">
-            <h2>Servicios</h2>
-            <a href="../home" class="text-decoration-none d-block"><i class="fal fa-home fa-2x" style="color: blue;"></i>Home</a>
-            <a href="../arrendarBicicleta/"><i
-                class="fas fa-bicycle"></i> Arriendo de bicicletas</a>
-            <a href="../reparacionBicicleta/" class="text-decoration-none d-block"><i
-                class="fas fa-tools"></i> Reparaciones</a>
-            <a href="../listadoPromoción/" class="text-decoration-none d-block"><i
-                class="fas fa-fire fa-2x " style='color:#eb6522'></i> Promociones</a>
-            <a href="../listadoOfertas/" class="text-decoration-none d-block"><i
-                class='fas fa-percentage fa-2x' style='color:#ff0505'></i> Ofertas</a>
-            <a href="../historialArriendo/" class="text-decoration-none d-block"><i 
-                class='fas fa-arrow-alt-circle-down fa-2x'style="color: rgb(227, 200, 200); margin-top: 10px;" ></i>Historial de arriendo</a>
-            <a href="../listadoProducto/" class="text-decoration-none d-block"><i 
-                class='fas fa-store fa-lg' style='color:#908c7f'></i>Productos</a>
-            <a href="../historialReparacion/" class="text-decoration-none d-block"><i
-                class='fas fa-arrow-alt-circle-down fa-2x' style="color: rgb(191, 36, 36); margin-top: 10px;"></i>Historial de reparación</a>
-            <a href="../seguimiento/" class="text-decoration-none d-block"><i 
-                class='fas fa-search-location fa-2x' style='color:#20c997'></i></i>Seguimiento</a>
-        </div>
-        <form method="post">
-            {% csrf_token %}
-            <table class="table">
-                <div class="formulario">   
-                    <p>Tipo de bicicleta </p>
-                    {{ form.tipo_bicicleta}}
-                    <p>periodo arriendo</p>
-                    {{ form.periodo_arriendo}}
-                    <p>deposito garantia</p>
-                    {{ form.deposito_garantia}}
-                    <p>forma de pago</p>
-                    {{ form.forma_pago }}
-                </div>
-            </table>
-            
-            <tr>
-                <td colspan="2">
-                    <div class="input">
-                        <a href=""></a>
-                        <input type="submit" value="Guardar" class="btn-lindo">
+
+    <div class="main-container">
+        <aside class="sidebar" id="sidebarMenu">
+            <div class="sidebar-header">
+                <h2>Servicios</h2>
+            </div>
+
+            <a href="../home"><i class="fal fa-home" style="color: #60a5fa;"></i> Home</a>
+            <a href="../arrendarBicicleta/"><i class="fas fa-bicycle" style="color: #f97316;"></i> Arriendo de bicicletas</a>
+            <a href="../reparacionBicicleta/"><i class="fas fa-tools" style="color: #fa67eb;"></i> Reparaciones</a>
+            <a href="../listadoPromoción/"><i class="fas fa-fire" style="color: #eb6522;"></i> Promociones</a>
+            <a href="../listadoOfertas/"><i class="fas fa-percentage" style="color: #ef4444;"></i> Ofertas</a>
+            <a href="../historialArriendo/"><i class="fas fa-arrow-alt-circle-down" style="color: #e2c8c8;"></i> Historial de arriendo</a>
+            <a href="../listadoProducto/"><i class="fas fa-store" style="color: #eab308;"></i> Productos</a>
+            <a href="../historialReparacion/"><i class="fas fa-arrow-alt-circle-down" style="color: #f87171;"></i> Historial de reparación</a>
+            <a href="../seguimiento/"><i class="fas fa-search-location" style="color: #20c997;"></i> Seguimiento</a>
+        </aside>
+
+        <main class="page-main">
+            <button type="button" class="mobile-toggle-btn" onclick="document.getElementById('sidebarMenu').classList.toggle('show')">
+                <i class="fas fa-bars"></i> Menú de servicios
+            </button>
+
+            <form method="post" class="formulario">
+                {% csrf_token %}
+
+                <div class="form-top">
+                    <div class="form-title-group">
+                        <div class="form-badge-icon">
+                            <i class="fas fa-bicycle"></i>
+                        </div>
+                        <div>
+                            <h1>Arriendo de Bicicletas</h1>
+                            <p>Completa los campos para registrar el arriendo en MisterBikes</p>
+                        </div>
                     </div>
+                    <span class="brand-pill">MisterBikes</span>
+                </div>
 
-                    <Script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></Script>
-                        {% if messages %}
-                            {% for m in messages %}
-                                <script>
-                                    Swal.fire({
-                                        "title":"Felicitaciones!",
-                                        "text":"{{m}}",
-                                        "icon":"success"
-                                    })
-                                </script>
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="field-row">
+                    <label class="field-label" for="{{ form.tipo_bicicleta.id_for_label }}">Tipo de bicicleta</label>
+                    {{ form.tipo_bicicleta }}
+                    {% if form.tipo_bicicleta.errors %}
+                        <ul class="field-errors">
+                            {% for error in form.tipo_bicicleta.errors %}
+                                <li>{{ error }}</li>
                             {% endfor %}
-                        {% endif %}
-                </td>
-            </tr>
-        </form>        
-    </div>
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="field-row">
+                    <label class="field-label" for="{{ form.periodo_arriendo.id_for_label }}">Periodo arriendo</label>
+                    {{ form.periodo_arriendo }}
+                    {% if form.periodo_arriendo.errors %}
+                        <ul class="field-errors">
+                            {% for error in form.periodo_arriendo.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="field-row">
+                    <label class="field-label" for="{{ form.deposito_garantia.id_for_label }}">Depósito garantía</label>
+                    {{ form.deposito_garantia }}
+                    {% if form.deposito_garantia.errors %}
+                        <ul class="field-errors">
+                            {% for error in form.deposito_garantia.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="field-row">
+                    <label class="field-label" for="{{ form.forma_pago.id_for_label }}">Forma de pago</label>
+                    {{ form.forma_pago }}
+                    {% if form.forma_pago.errors %}
+                        <ul class="field-errors">
+                            {% for error in form.forma_pago.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-lindo">
+                        <i class="fas fa-check-circle mr-1"></i> Guardar
+                    </button>
+                </div>
+
+                {% if messages %}
+                    {% for m in messages %}
+                        <script>
+                            Swal.fire({
+                                "title": "Felicitaciones!",
+                                "text": "{{ m|escapejs }}",
+                                "icon": "success"
+                            });
+                        </script>
+                    {% endfor %}
+                {% endif %}
+            </form>
+        </main>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
 </body>
 
 </html>

@@ -5,8 +5,7 @@ MasterBiker es un taller de bicicletas (Empresa ficticia) el cual necesitaba de 
 La solicitud de esta pagina es para mejorar la toma de requerimientos de las bicicletas, 
 tomar una hora de reparación, compra de respuestas, ver el estado de la reparación, entre otros.
 
-Para mas información de lo desarrollado puede ingresar al siguiente link en donde se muestran fotos
-de las interfaces creadas:
+A continuación se muestra un un poco de lo que se encuentra desarrollado en este proyecto: 
 
 * INICIO DE SESION:
 <img width="1442" height="962" alt="Inicio de sesión" src="https://github.com/user-attachments/assets/32fc2aeb-a8f7-4c99-a8a0-a3133b388c0e" /> 

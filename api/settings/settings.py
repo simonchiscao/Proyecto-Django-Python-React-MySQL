@@ -14,9 +14,11 @@ from pathlib import Path
 import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
-STATICFILES_DIRS = [os.path.join(BASE_DIR,'static')]
-TEMPLATES_DIR = os.path.join(BASE_DIR,'templates')
+BASE_DIR = Path(__file__).resolve().parent.parent  # .../MasterBikes/api
+UI_DIR = BASE_DIR.parent / 'ui'                    # .../MasterBikes/ui
+
+STATICFILES_DIRS = [os.path.join(UI_DIR, 'static')]
+TEMPLATES_DIR = os.path.join(UI_DIR)
 
 
 

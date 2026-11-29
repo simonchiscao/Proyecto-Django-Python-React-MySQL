@@ -24,7 +24,8 @@ Pagina principal para conocer sobre la empresa:
 
 
 *PAGINA PRINCIPAL QUE VE EL USUARIO AL CREARSE UNA CUENTA, DENTRO DE ESTA SE ENCUENTRAN LOS SERVICIOS QUE EL TALLER OFRECE
-<img width="1857" height="1052" alt="image" src="https://github.com/user-attachments/assets/99d1b992-cf7a-4615-80fc-680ab627f8de" />
+<img width="1857" height="1042" alt="image" src="https://github.com/user-attachments/assets/ebddf93b-00bd-4c30-a612-c82456fd7f6a" />
+
 
 
 

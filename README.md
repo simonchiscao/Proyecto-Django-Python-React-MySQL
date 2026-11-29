@@ -10,11 +10,18 @@ se puede extraer el codigo del estilo dentro del proyecto en cada uno de los mod
 
 A continuación se muestra un un poco de lo que se encuentra desarrollado en este proyecto: 
 
-* INICIO DE SESION:
-<img width="1845" height="910" alt="Captura de pantalla 2026-11-27 131046" src="https://github.com/user-attachments/assets/ed494ce5-ecd3-4197-aad0-890872b59b26" />
+Pagina principal para conocer sobre la empresa:
+<img width="1860" height="1037" alt="image" src="https://github.com/user-attachments/assets/f29fa325-d9b0-4124-8c84-155fadd17ee9" />
 
-* REGISTRO DE CUENTA Y VALIDACION DE CUENTA CREADA
-<img width="1861" height="971" alt="image" src="https://github.com/user-attachments/assets/4979c285-65de-4ad1-8e31-0eec12eca77c" />
+* INICIO DE SESION:
+<img width="1846" height="1036" alt="image" src="https://github.com/user-attachments/assets/9e9cafec-9511-4e2a-839c-739c926b5203" />
+
+* REGISTRO DE CUENTA
+<img width="1852" height="1047" alt="image" src="https://github.com/user-attachments/assets/c99efe6a-93ff-4ff7-b0b8-d4a73420031b" />
+ VALIDACION DE CUENTA CREADA
+<img width="1846" height="1035" alt="image" src="https://github.com/user-attachments/assets/b787ca60-79ad-4b47-9999-2c4b2f8122c5" />
+
+
 
 *PAGINA PRINCIPAL QUE VE EL USUARIO AL CREARSE UNA CUENTA, DENTRO DE ESTA SE ENCUENTRAN LOS SERVICIOS QUE EL TALLER OFRECE
 <img width="1847" height="962" alt="image" src="https://github.com/user-attachments/assets/fad7ca07-cdf0-41db-8bd9-9fc807a477f4" />

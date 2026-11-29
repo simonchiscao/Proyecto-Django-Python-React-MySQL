@@ -1,74 +1,134 @@
-from django.shortcuts import render, HttpResponse, redirect
-from django.contrib import messages
+import json
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_http_methods
 from carritoCompra.forms import PostForm
 from carritoCompra.models import ItemCarrito
-
-# Create your views here.
-from .Carrito import Carrito
 from productos.models import producto
+from .Carrito import Carrito
 
-def indexCarrito(request):
-    return render(request, "carro/carritoCompra.html")
 
-def agregar_producto(request, producto_id):
+def _serializar_item_carrito(item):
+    return {
+        "id": item.id,
+        "nombre": getattr(item, "nombre", None),
+        "cantidad": getattr(item, "cantidad", None),
+        # Agrega aquí otros campos de ItemCarrito si los necesitas:
+        # "estadoSeguimiento": getattr(item, "estadoSeguimiento", None),
+        # "fechaEstadoSeguimiento": str(getattr(item, "fechaEstadoSeguimiento", "")) or None,
+    }
+
+
+def _estado_carrito_json(request, extra=None):
     carrito = Carrito(request)
-    Producto = producto.objects.get(id=producto_id)
-    carrito.agregar(Producto)
-    return redirect("listado_producto")
+    payload = {
+        "carrito": carrito.carrito,
+    }
+    if extra:
+        payload.update(extra)
+    return JsonResponse(payload)
 
-def eliminar_producto(request, producto_id):
+
+@require_http_methods(["GET"])
+def api_obtener_carrito(request):
+    return _estado_carrito_json(request)
+
+
+@require_http_methods(["POST"])
+def api_agregar_producto_carrito(request, producto_id):
+    prod = get_object_or_404(producto, id=producto_id)
     carrito = Carrito(request)
-    Producto = producto.objects.get(id=producto_id)
-    carrito.eliminar(Producto)
-    return redirect("carrito")
+    carrito.agregar(prod)
+    return _estado_carrito_json(request, {"mensaje": "Producto agregado al carrito"})
 
-def restar_producto(request, producto_id):
+
+@require_http_methods(["POST", "DELETE"])
+def api_eliminar_producto_carrito(request, producto_id):
+    prod = get_object_or_404(producto, id=producto_id)
     carrito = Carrito(request)
-    Producto = producto.objects.get(id=producto_id)
-    
-    carrito.restar(Producto)
-    return redirect("carrito")
+    carrito.eliminar(prod)
+    return _estado_carrito_json(request, {"mensaje": "Producto eliminado del carrito"})
 
-def sumar_producto(request, producto_id):
+
+@require_http_methods(["POST"])
+def api_restar_producto_carrito(request, producto_id):
+    prod = get_object_or_404(producto, id=producto_id)
     carrito = Carrito(request)
-    Producto = producto.objects.get(id=producto_id)
-    carrito.sumar(Producto)
-    return redirect("carrito")
+    carrito.restar(prod)
+    return _estado_carrito_json(request, {"mensaje": "Cantidad disminuida"})
 
-def limpiar_carrito(request):
+
+@require_http_methods(["POST"])
+def api_sumar_producto_carrito(request, producto_id):
+    prod = get_object_or_404(producto, id=producto_id)
+    carrito = Carrito(request)
+    carrito.sumar(prod)
+    return _estado_carrito_json(request, {"mensaje": "Cantidad aumentada"})
+
+
+@require_http_methods(["POST"])
+def api_limpiar_carrito(request):
     carrito = Carrito(request)
     carrito.limpiar()
-    return redirect("carrito")
+    return _estado_carrito_json(request, {"mensaje": "Carrito vaciado"})
 
-def guardar_carrito_en_db(request):
+
+@require_http_methods(["POST"])
+def api_guardar_carrito(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "No autenticado"}, status=401)
+
     carrito = Carrito(request)
     try:
         carrito_obj = carrito.guardar_en_db()
         carrito_obj.usuario = request.user
         carrito_obj.save()
-        messages.success(request, "Su proceso de pago se procesará en cuanto nos comuniquemos con usted, gracias por preferirnos.")
+        return JsonResponse(
+            {
+                "mensaje": "Su proceso de pago se procesará en cuanto nos comuniquemos con usted, gracias por preferirnos.",
+                "id": carrito_obj.id,
+            },
+            status=201,
+        )
     except Exception as e:
-        messages.error(request, f"Hubo un error al guardar el carrito: {str(e)}")
-    return render(request, "carro/carritoCompra.html")
+        return JsonResponse(
+            {"error": f"Hubo un error al guardar el carrito: {str(e)}"},
+            status=400,
+        )
 
-def listadoCarritoCompra(request):
-    preguntas= ItemCarrito.objects.filter(usuario=request.user)
-    data = {'preguntas' : preguntas}
-    return render(request, 'producto/seguimiento.html', data)
 
-def listadoCarritoCompraa(request):
-    preguntas= ItemCarrito.objects.filter(usuario=request.user)
-    data = {'preguntas' : preguntas}
-    return render(request, 'producto/seguimientoCrud.html', data)
+@require_http_methods(["GET"])
+def api_seguimiento_carrito(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "No autenticado"}, status=401)
 
-def actualizarReparacionn(request, id):
-    proyecto = ItemCarrito.objects.get(id = id)
-    form = PostForm(instance=proyecto)
-    if request.method == 'POST':
-        form = PostForm(request.POST, instance=proyecto)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Actualizado")
-        return redirect('/seguimientoCrud')
-    data = { 'form' : form}
-    return render(request, 'producto/formularioSeguimiento.html', data)
+    items = ItemCarrito.objects.filter(usuario=request.user)
+    return JsonResponse({"items": [_serializar_item_carrito(i) for i in items]})
+
+
+@require_http_methods(["POST", "PUT", "PATCH"])
+def api_actualizar_seguimiento(request, id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "No autenticado"}, status=401)
+
+    instancia = get_object_or_404(ItemCarrito, id=id, usuario=request.user)
+
+    if request.content_type and request.content_type.startswith("application/json"):
+        try:
+            datos = json.loads(request.body.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "JSON inválido"}, status=400)
+        form = PostForm(datos, instance=instancia)
+    else:
+        form = PostForm(request.POST, instance=instancia)
+
+    if form.is_valid():
+        actualizado = form.save()
+        return JsonResponse(
+            {
+                "mensaje": "Actualizado",
+                "item": _serializar_item_carrito(actualizado),
+            }
+        )
+
+    return JsonResponse({"errores": form.errors}, status=400)

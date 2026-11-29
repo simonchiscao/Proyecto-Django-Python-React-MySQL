@@ -1,47 +1,86 @@
-from django.contrib import messages
-from django.shortcuts import render, redirect
-from .models import productoReparación
-from .forms import ProductoReparacionForm
+import json
 from django.db.models import Q
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_http_methods
+from .forms import ProductoReparacionForm
+from .models import productoReparación
 
-def crear_producto_reparacion(request):
-    if request.method == 'POST':
-        form = ProductoReparacionForm(request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Ingresado exitosamente")
-            return redirect('crear_producto_reparación')
-    else:
-        form = ProductoReparacionForm()
-    
-    return render(request, 'inventarioStock/agregarStock.html', {'form': form})
 
-def listadoProductoInventario(request):
-    busqueda = request.GET.get("buscar")
-    preguntas = productoReparación.objects.all()
+def _serializar_stock(item):
+    return {
+        "id": item.id,
+        "nombreProductoReparación": getattr(item, "nombreProductoReparación", None),
+        # Agrega aquí otros campos del modelo `productoReparación` si los tienes:
+        # "cantidad": getattr(item, "cantidad", None),
+        # "precio": getattr(item, "precio", None),
+    }
+
+
+def _parsear_payload(request):
+    if request.content_type and request.content_type.startswith("application/json"):
+        return json.loads(request.body.decode("utf-8"))
+    return request.POST
+
+
+@require_http_methods(["GET"])
+def api_listar_inventario(request):
+    busqueda = request.GET.get("buscar", "").strip()
+    qs = productoReparación.objects.all()
+
     if busqueda:
-        preguntas = productoReparación.objects.filter(
-            Q(nombreProductoReparación__icontains = busqueda)
+        qs = qs.filter(
+            Q(nombreProductoReparación__icontains=busqueda)
         ).distinct()
-    data = {'preguntas' : preguntas}
-    return render(request, 'inventarioStock/inventarioStock.html', data)
 
-def eliminarProductoInventario(request, id):
-    proyecto = productoReparación.objects.get(id = id)
-    proyecto.delete()
-    messages.success(request, "Eliminado")
-    return redirect(to="listado_producto_inventario")
-
-def actualizarProductoInventario(request, id):
-    proyecto = productoReparación.objects.get(id = id)
-    form = ProductoReparacionForm(instance=proyecto)
-    if request.method == 'POST':
-        form = ProductoReparacionForm(request.POST, instance=proyecto)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Actualizado")
-        return redirect('listado_producto_inventario')
-    data = { 'form' : form}
-    return render(request, 'inventarioStock/agregarStock.html', data)
+    return JsonResponse({"inventario": [_serializar_stock(i) for i in qs]})
 
 
+@require_http_methods(["POST"])
+def api_crear_inventario(request):
+    try:
+        datos = _parsear_payload(request)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)
+
+    form = ProductoReparacionForm(datos)
+    if form.is_valid():
+        nuevo = form.save()
+        return JsonResponse(
+            {
+                "mensaje": "Ingresado exitosamente",
+                "item": _serializar_stock(nuevo),
+            },
+            status=201,
+        )
+
+    return JsonResponse({"errores": form.errors}, status=400)
+
+
+@require_http_methods(["POST", "PUT", "PATCH"])
+def api_actualizar_inventario(request, id):
+    instancia = get_object_or_404(productoReparación, id=id)
+
+    try:
+        datos = _parsear_payload(request)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)
+
+    form = ProductoReparacionForm(datos, instance=instancia)
+    if form.is_valid():
+        actualizado = form.save()
+        return JsonResponse(
+            {
+                "mensaje": "Actualizado",
+                "item": _serializar_stock(actualizado),
+            }
+        )
+
+    return JsonResponse({"errores": form.errors}, status=400)
+
+
+@require_http_methods(["DELETE", "POST"])
+def api_eliminar_inventario(request, id):
+    instancia = get_object_or_404(productoReparación, id=id)
+    instancia.delete()
+    return JsonResponse({"mensaje": "Eliminado", "id": id})

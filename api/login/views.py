@@ -1,46 +1,94 @@
-from django.shortcuts import get_object_or_404, render, redirect
-from django.contrib.auth import login, logout, authenticate
-from django.shortcuts import render
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+import json
+from django.contrib.auth import authenticate, login, logout
+from django.http import JsonResponse
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_http_methods
 from .forms import UserRegisterForm
-from carritoCompra.Carrito import Carrito
-# Create your views here.
 
 
-@login_required
-def home(request):
-    return render(request, 'home/home.html')
+def _parsear_payload(request):
+    if request.content_type and request.content_type.startswith("application/json"):
+        return json.loads(request.body.decode("utf-8"))
+    return request.POST
 
-def user_login(request):
-    if request.method == 'POST':
-        username = request.POST.get('usernamee')
-        password = request.POST.get('password')
-        user = authenticate(request, username=username, password=password)
-        if user is not None:
-            login(request, user)
-            messages.success(request, "Ingresado exitosamente")
-            return redirect('home')
-        else:
-            messages.error(request,"Usuario o contraseña incorrectos")
-    return render(request, 'login/login.html')
 
-def register(request):
-    if request.method == 'POST':
-        form = UserRegisterForm(request.POST)
-        if form.is_valid():
-            form.save()
-            username = form.cleaned_data.get('username')
-            messages.success(request, f'Usuario {username} creado con éxito.')
-            return redirect("home")
-    else:
-        form = UserRegisterForm()
-    return render(request, 'register/register.html', {'form': form})
+def _usuario_json(user):
+    return {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "is_staff": user.is_staff,
+    }
 
-def user_logout(request):
+
+@require_http_methods(["GET"])
+@ensure_csrf_cookie
+def api_csrf(request):
+    return JsonResponse({"detail": "CSRF cookie configurada"})
+
+
+@require_http_methods(["GET"])
+def api_sesion_actual(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"authenticated": False, "user": None})
+    return JsonResponse({"authenticated": True, "user": _usuario_json(request.user)})
+
+
+@require_http_methods(["POST"])
+def api_login(request):
+    try:
+        datos = _parsear_payload(request)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)
+
+    username = datos.get("username") or datos.get("usernamee")
+    password = datos.get("password")
+
+    if not username or not password:
+        return JsonResponse(
+            {"error": "Debes indicar usuario y contraseña"},
+            status=400,
+        )
+
+    user = authenticate(request, username=username, password=password)
+    if user is None:
+        return JsonResponse(
+            {"error": "Usuario o contraseña incorrectos"},
+            status=401,
+        )
+
+    login(request, user)
+    return JsonResponse(
+        {
+            "mensaje": "Ingresado exitosamente",
+            "user": _usuario_json(user),
+        }
+    )
+
+
+@require_http_methods(["POST"])
+def api_register(request):
+    try:
+        datos = _parsear_payload(request)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)
+
+    form = UserRegisterForm(datos)
+    if not form.is_valid():
+        return JsonResponse({"errores": form.errors}, status=400)
+
+    user = form.save()
+    login(request, user)
+    return JsonResponse(
+        {
+            "mensaje": f"Usuario {user.username} creado con éxito.",
+            "user": _usuario_json(user),
+        },
+        status=201,
+    )
+
+
+@require_http_methods(["POST"])
+def api_logout(request):
     logout(request)
-    return redirect('login')
-
-@login_required
-def index(request):
-    return render(request, 'index/inicio.html')
+    return JsonResponse({"mensaje": "Sesión cerrada"})

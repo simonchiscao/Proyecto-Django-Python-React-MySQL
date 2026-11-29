@@ -1,54 +1,94 @@
-from django.shortcuts import get_object_or_404, render, redirect
-from django.contrib.auth import login, logout, authenticate
+import json
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_http_methods
 from .forms import FormsArriendo
-from django.shortcuts import render
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from .models import arriendo
-# Create your views here.
 
-@login_required
-def reporte(request):
-    return render(request, 'arriendo/arrendar.html')
 
-@login_required
-def agregarArrendar(request):
-    form = FormsArriendo()
-    if request.method == 'POST':
-        form = FormsArriendo(request.POST)
-        if form.is_valid():
-            arriendo_obj = form.save(commit=False)
-            arriendo_obj.usuario = request.user
-            arriendo_obj.save()
-            messages.success(request, "Ingresado exitosamente")
-            return redirect('historial_arriendo')
-    data = {'form': form}
-    return render(request, 'arriendo/arrendar.html', data)
+def _serializar_arriendo(item):
+    return {
+        "id": item.id,
+        # Ajusta estos campos según tu modelo `arriendo`:
+        # "bicicleta": str(item.bicicleta) if hasattr(item, "bicicleta") else None,
+        # "fecha_inicio": str(item.fecha_inicio) if hasattr(item, "fecha_inicio") else None,
+        # "fecha_fin": str(item.fecha_fin) if hasattr(item, "fecha_fin") else None,
+        "usuario": item.usuario.username if item.usuario else None,
+    }
 
-@login_required
-def listadoArriendo(request):
-    preguntas = arriendo.objects.filter(usuario=request.user)
-    data = {'preguntas' : preguntas}
-    return render(request, 'arriendo/historial.html', data)
 
-@login_required
-def eliminar_Arriendo(request, id):
-    proyecto = arriendo.objects.get(id = id)
-    proyecto.delete()
-    messages.success(request, "Eliminado")
-    return redirect(to="historial_arriendo")
+def _parsear_payload(request):
+    if request.content_type and request.content_type.startswith("application/json"):
+        return json.loads(request.body.decode("utf-8"))
+    return request.POST
 
-@login_required
-def actualizarArriendo(request, id):
-    proyecto = arriendo.objects.get(id = id)
-    form = FormsArriendo(instance=proyecto)
-    if request.method == 'POST':
-        form = FormsArriendo(request.POST, instance=proyecto)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Actualizado")
-        return redirect('/historialArriendo')
-    data = { 'form' : form}
-    return render(request, 'arriendo/agregarArriendo.html', data)
 
+@require_http_methods(["GET"])
+def api_listar_arriendos(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "No autenticado"}, status=401)
+
+    qs = arriendo.objects.filter(usuario=request.user)
+    return JsonResponse({"arriendos": [_serializar_arriendo(a) for a in qs]})
+
+
+@require_http_methods(["POST"])
+def api_agregar_arriendo(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "No autenticado"}, status=401)
+
+    try:
+        datos = _parsear_payload(request)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)
+
+    form = FormsArriendo(datos, files=request.FILES)
+    if form.is_valid():
+        nuevo = form.save(commit=False)
+        nuevo.usuario = request.user
+        nuevo.save()
+        return JsonResponse(
+            {
+                "mensaje": "Ingresado exitosamente",
+                "arriendo": _serializar_arriendo(nuevo),
+            },
+            status=201,
+        )
+
+    return JsonResponse({"errores": form.errors}, status=400)
+
+
+@require_http_methods(["POST", "PUT", "PATCH"])
+def api_actualizar_arriendo(request, id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "No autenticado"}, status=401)
+
+    instancia = get_object_or_404(arriendo, id=id, usuario=request.user)
+
+    try:
+        datos = _parsear_payload(request)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)
+
+    form = FormsArriendo(datos, files=request.FILES, instance=instancia)
+    if form.is_valid():
+        actualizado = form.save()
+        return JsonResponse(
+            {
+                "mensaje": "Actualizado",
+                "arriendo": _serializar_arriendo(actualizado),
+            }
+        )
+
+    return JsonResponse({"errores": form.errors}, status=400)
+
+
+@require_http_methods(["DELETE", "POST"])
+def api_eliminar_arriendo(request, id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "No autenticado"}, status=401)
+
+    instancia = get_object_or_404(arriendo, id=id, usuario=request.user)
+    instancia.delete()
+    return JsonResponse({"mensaje": "Eliminado", "id": id})
 

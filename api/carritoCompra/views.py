@@ -8,15 +8,36 @@ from productos.models import producto
 from .Carrito import Carrito
 
 
+def _puede_gestionar_todo(user):
+    return bool(
+        user.is_superuser
+        or user.has_perm("productos.view_productos")
+        or user.has_perm("productos.change_itemcarrito")
+    )
+
+
 def _serializar_item_carrito(item):
-    return {
+    data = {
         "id": item.id,
         "nombre": getattr(item, "nombre", None),
         "cantidad": getattr(item, "cantidad", None),
-        # Agrega aquí otros campos de ItemCarrito si los necesitas:
-        # "estadoSeguimiento": getattr(item, "estadoSeguimiento", None),
-        # "fechaEstadoSeguimiento": str(getattr(item, "fechaEstadoSeguimiento", "")) or None,
     }
+
+    for campo in ("estadoSeguimiento", "estado_seguimiento", "estado"):
+        if hasattr(item, campo):
+            data["estadoSeguimiento"] = getattr(item, campo)
+            break
+
+    for campo in ("fechaEstadoSeguimiento", "fecha_estado_seguimiento", "fecha"):
+        if hasattr(item, campo):
+            valor = getattr(item, campo)
+            data["fechaEstadoSeguimiento"] = str(valor) if valor is not None else None
+            break
+
+    if hasattr(item, "usuario") and item.usuario:
+        data["usuario"] = getattr(item.usuario, "email", None) or item.usuario.get_username()
+
+    return data
 
 
 def _estado_carrito_json(request, extra=None):
@@ -102,8 +123,8 @@ def api_seguimiento_carrito(request):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "No autenticado"}, status=401)
 
-    items = ItemCarrito.objects.filter(usuario=request.user)
-    return JsonResponse({"items": [_serializar_item_carrito(i) for i in items]})
+    qs = ItemCarrito.objects.all() if _puede_gestionar_todo(request.user) else ItemCarrito.objects.filter(usuario=request.user)
+    return JsonResponse({"items": [_serializar_item_carrito(i) for i in qs]})
 
 
 @require_http_methods(["POST", "PUT", "PATCH"])
@@ -111,7 +132,10 @@ def api_actualizar_seguimiento(request, id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "No autenticado"}, status=401)
 
-    instancia = get_object_or_404(ItemCarrito, id=id, usuario=request.user)
+    if _puede_gestionar_todo(request.user):
+        instancia = get_object_or_404(ItemCarrito, id=id)
+    else:
+        instancia = get_object_or_404(ItemCarrito, id=id, usuario=request.user)
 
     if request.content_type and request.content_type.startswith("application/json"):
         try:

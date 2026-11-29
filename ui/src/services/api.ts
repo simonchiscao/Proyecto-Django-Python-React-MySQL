@@ -1,42 +1,50 @@
 function getCookie(name: string): string | null {
-  const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) {
-    return parts.pop()?.split(";").shift() ?? null;
+  const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
+  return match ? decodeURIComponent(match[2]) : null;
+}
+
+async function ensureCsrfToken(): Promise<string | null> {
+  let token = getCookie("csrftoken");
+  if (!token) {
+    await fetch("/api/auth/csrf/", {
+      method: "GET",
+      credentials: "include",
+    });
+    token = getCookie("csrftoken");
   }
-  return null;
+  return token;
 }
 
 export async function apiRequest<T>(
-  endpoint: string,
+  url: string,
   options: RequestInit = {}
 ): Promise<T> {
   const method = (options.method || "GET").toUpperCase();
-  const isFormData =
-    typeof FormData !== "undefined" && options.body instanceof FormData;
+  const headers = new Headers(options.headers || {});
 
-  const headers: Record<string, string> = {
-    ...(isFormData ? {} : { "Content-Type": "application/json" }),
-    ...(options.headers as Record<string, string>),
-  };
+  if (options.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
 
-  if (!["GET", "HEAD", "OPTIONS", "TRACE"].includes(method)) {
-    const csrftoken = getCookie("csrftoken");
-    if (csrftoken) {
-      headers["X-CSRFToken"] = csrftoken;
+  if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+    const csrfToken = await ensureCsrfToken();
+    if (csrfToken && !headers.has("X-CSRFToken")) {
+      headers.set("X-CSRFToken", csrfToken);
     }
   }
 
-  const response = await fetch(endpoint, {
+  const response = await fetch(url, {
     ...options,
     method,
     headers,
     credentials: "include",
   });
 
+  const data = await response.json().catch(() => ({}));
+
   if (!response.ok) {
-    throw new Error(`Error HTTP ${response.status}`);
+    throw new Error(data.error || `Error HTTP ${response.status}`);
   }
 
-  return response.json() as Promise<T>;
+  return data as T;
 }

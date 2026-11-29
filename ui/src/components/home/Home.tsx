@@ -33,6 +33,7 @@ export function Home() {
 
   return (
     <>
+
       <style>{`
         .home-glass-page {
           --primary: #f97316;
@@ -274,13 +275,13 @@ export function Home() {
 
             {tienePermiso("productos.view_productos") && (
               <Link to="/correo" onClick={() => setMenuAbierto(false)}>
-                <i className="fad fa-at" style={{ color: "#e83e8c" }} /> Confirmar reparación
+                <i className="fas fa-at" style={{ color: "#e83e8c" }} /> Confirmar reparación
               </Link>
             )}
 
             {tienePermiso("productos.view_productos") && (
               <Link to="/seguimiento-crud" onClick={() => setMenuAbierto(false)}>
-                <i className="fad fa-exchange-alt" style={{ color: "#20c997" }} /> Seguimiento Crud
+                <i className="fas fa-exchange-alt" style={{ color: "#20c997" }} /> Seguimiento Crud
               </Link>
             )}
 
@@ -324,19 +325,19 @@ export function Home() {
               <i className="fas fa-fire" style={{ color: "#eb6522" }} /> Promociones
             </Link>
             <Link to="/ofertas" onClick={() => setMenuAbierto(false)}>
-              <i className="fad fa-percentage" style={{ color: "#ef4444" }} /> Ofertas
+              <i className="fas fa-percentage" style={{ color: "#ef4444" }} /> Ofertas
             </Link>
             <Link to="/historial-arriendo" onClick={() => setMenuAbierto(false)}>
-              <i className="fad fa-history" style={{ color: "#ff00ea" }} /> Historial de arriendo
+              <i className="fas fa-history" style={{ color: "#ff00ea" }} /> Historial de arriendo
             </Link>
             <Link to="/productos" onClick={() => setMenuAbierto(false)}>
-              <i className="fad fa-bags-shopping" style={{ color: "#81d96b" }} /> Productos
+              <i className="fas fa-shopping-bag" style={{ color: "#81d96b" }} /> Productos
             </Link>
             <Link to="/historial-reparacion" onClick={() => setMenuAbierto(false)}>
-              <i className="fad fa-history" style={{ color: "#00f2ff" }} /> Historial de reparación
+              <i className="fas fa-history" style={{ color: "#00f2ff" }} /> Historial de reparación
             </Link>
             <Link to="/seguimiento" onClick={() => setMenuAbierto(false)}>
-              <i className="fad fa-search-location" style={{ color: "#20c997" }} /> Seguimiento
+              <i className="fas fa-search-location" style={{ color: "#20c997" }} /> Seguimiento
             </Link>
           </aside>
 

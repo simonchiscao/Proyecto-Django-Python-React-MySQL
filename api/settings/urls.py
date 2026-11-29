@@ -4,11 +4,6 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 from login.views import (
-    user_login,
-    user_logout,
-    register,
-    home,
-    index,
     api_csrf,
     api_sesion_actual,
     api_login,
@@ -16,10 +11,6 @@ from login.views import (
     api_logout,
 )
 from reparación.views import (
-    agregarReparacion,
-    actualizarReparacion,
-    eliminar_Reparación,
-    listadoReparacion,
     api_listar_reparaciones,
     api_agregar_reparacion,
     api_actualizar_reparacion,
@@ -27,32 +18,20 @@ from reparación.views import (
     api_contacto_reparacion,
 )
 from arriendo.views import (
-    agregarArrendar,
-    actualizarArriendo,
-    eliminar_Arriendo,
-    listadoArriendo,
     api_listar_arriendos,
     api_agregar_arriendo,
     api_actualizar_arriendo,
     api_eliminar_arriendo,
 )
 from promociones.views import (
-    agregarPromoción,
-    listadoPromoción,
     api_listar_promociones,
     api_agregar_promocion,
 )
 from ofertas.views import (
-    agregarOfertas,
-    listadoOfertas,
     api_listar_ofertas,
     api_agregar_oferta,
 )
 from carritoCompra.views import (
-    indexCarrito,
-    listadoCarritoCompra,
-    listadoCarritoCompraa,
-    actualizarReparacionn,
     api_obtener_carrito,
     api_agregar_producto_carrito,
     api_eliminar_producto_carrito,
@@ -64,22 +43,15 @@ from carritoCompra.views import (
     api_actualizar_seguimiento,
 )
 from correo.views import (
-    listadoProductosCorreo,
     api_listado_reparaciones_correo,
     api_enviar_correo,
 )
 from productos.views import (
-    agregarProducto,
-    listadoProducto,
     api_listar_productos,
     api_agregar_producto,
     api_actualizar_producto,
 )
 from inventarioStock.views import (
-    crear_producto_reparacion,
-    listadoProductoInventario,
-    eliminarProductoInventario,
-    actualizarProductoInventario,
     api_listar_inventario,
     api_crear_inventario,
     api_actualizar_inventario,
@@ -87,49 +59,7 @@ from inventarioStock.views import (
 )
 
 urlpatterns = [
-    # --- Rutas HTML / Tradicionales ---
     path('admin/', admin.site.urls),
-    path('', index, name='index'),
-    path('login/', user_login, name='login'),
-    path('logout/', user_logout, name='user_logout'),
-    path('home/', home, name='home'),
-    path('register/', register, name='register'),
-
-    # Reparacion (HTML)
-    path('reparacionBicicleta/', agregarReparacion, name="arrendar"),
-    path('historialReparacion/', listadoReparacion, name="historial_reparacion"),
-    path('eliminar-Reparacion/<int:id>/', eliminar_Reparación, name="eliminar_reparacion"),
-    path('actualizarReparacion/<int:id>/', actualizarReparacion, name='actualizar_reparacion'),
-
-    # Arriendo (HTML)
-    path('arrendarBicicleta/', agregarArrendar, name="reparacion"),
-    path('historialArriendo/', listadoArriendo, name="historial_arriendo"),
-    path('actualizarArriendo/<int:id>/', actualizarArriendo, name='actualizar_arriendo'),
-    path('eliminar-Arriendo/<int:id>/', eliminar_Arriendo, name='eliminar_Arriendo'),
-
-    # Producto y seguimiento (HTML)
-    path('agregarProducto/', agregarProducto, name="producto"),
-    path('listadoProducto/', listadoProducto, name="listado_producto"),
-    path('seguimiento/', listadoCarritoCompra, name='seguimiento'),
-    path('seguimientoCrud/', listadoCarritoCompraa, name='seguimiento_crud'),
-    path('actualizarReparacionn/<int:id>/', actualizarReparacionn, name='actualizar_reparacionn'),
-    path('carro/', include('carritoCompra.urls')),
-    path('correo/', include('correo.urls')),
-
-    # Promocion y ofertas (HTML)
-    path('agregarPromociones/', agregarPromoción, name="promociones"),
-    path('listadoPromoción/', listadoPromoción, name="listado_Promociones"),
-    path('agregarOfertas/', agregarOfertas, name="Ofertas"),
-    path('listadoOfertas/', listadoOfertas, name="listado_Ofertas"),
-    path('carrito/', indexCarrito, name="carrito"),
-
-    # Tecnico / Inventario (HTML)
-    path('listadoProductoCorreo/', listadoProductosCorreo, name="listado_producto_correo"),
-    path('agregarProductoInventario/', crear_producto_reparacion, name="crear_producto_reparación"),
-    path('listadoProductoInventario/', listadoProductoInventario, name="listado_producto_inventario"),
-    path('actualizarProductoInventario/<int:id>/', actualizarProductoInventario, name='actualizar_producto_inventario'),
-    path('eliminarProductoInventario/<int:id>/', eliminarProductoInventario, name='eliminar_producto_inventario'),
-
     # --- Rutas API JSON (/api/...) ---
     # Auth / Sesion
     path('api/auth/csrf/', api_csrf, name='api_csrf'),

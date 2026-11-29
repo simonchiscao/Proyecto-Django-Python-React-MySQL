@@ -1,122 +1,168 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import { BrowserRouter, Route, Routes, Navigate, Outlet } from "react-router-dom";
+import { apiRequest } from "./services/api";
+import { MainLayout } from "./components/layout/MainLayout";
+import { Inicio } from "./components/index/Inicio";
+import { Login } from "./components/login/Login";
+import { Register } from "./components/register/Register";
+import { Home } from "./components/home/Home";
 
-function App() {
-  const [count, setCount] = useState(0)
+// Arriendo
+import { AgregarArriendo } from "./components/arriendo/AgregarArriendo";
+import { Arrendar } from "./components/arriendo/Arrendar";
+import { HistorialArriendo } from "./components/arriendo/HistorialArriendo";
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+// Carro
+import { CarritoCompra } from "./components/carro/CarritoCompra";
+import { Wit } from "./components/carro/Wit";
 
-      <div className="ticks"></div>
+// Inventario y Stock
+import { InventarioStock } from "./components/InventarioStock/InventarioStock";
+import { AgregarStock } from "./components/InventarioStock/AgregarStock";
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+// Ofertas
+import { ListadoOfertas } from "./components/ofertas/Ofertas";
+import { Ofertas } from "./components/ofertas/ListadoOfertas";
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+// Producto y Seguimiento
+import { ListarProducto } from "./components/producto/ListarProducto";
+import { AddProducto } from "./components/producto/AddProducto";
+import { Seguimiento } from "./components/producto/Seguimiento";
+import { FormularioSeguimiento } from "./components/producto/FormularioSeguimiento";
+import { SeguimientoCrud } from "./components/producto/SeguimientoCrud";
+
+// Promocion
+import { AddPromociones } from "./components/promocion/Promocion";
+import { ListarPromocion } from "./components/promocion/ListarPromocion";
+
+// Reparacion
+import { ReparacionBicicleta } from "./components/reparacion/Reparacion";
+import { HistorialReparacion } from "./components/reparacion/Historial";
+
+// Tecnico
+import { ListadoProductoCorreo } from "./components/tecnico/ListadoReparacion";
+import { EnviarCorreo } from "./components/tecnico/EnviarCorreo";
+import { CorreoEnviado } from "./components/tecnico/Success";
+
+interface RespuestaSesion {
+  authenticated?: boolean;
+  is_authenticated?: boolean;
+  user?: {
+    username?: string;
+    is_superuser?: boolean;
+    permissions?: string[];
+  } | null;
 }
 
-export default App
+function RutaProtegida() {
+  const [estado, setEstado] = useState<"cargando" | "autorizado" | "denegado">("cargando");
+
+  useEffect(() => {
+    let activo = true;
+
+    apiRequest<RespuestaSesion>("/api/auth/sesion/")
+      .then((res) => {
+        if (!activo) return;
+        const estaAutenticado = Boolean(
+          res.authenticated ?? res.is_authenticated ?? res.user
+        );
+        setEstado(estaAutenticado ? "autorizado" : "denegado");
+      })
+      .catch(() => {
+        if (!activo) return;
+        setEstado("denegado");
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  if (estado === "cargando") {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          background: "#0b1120",
+          color: "#f8fafc",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "0.75rem",
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
+        }}
+      >
+        <i className="fas fa-spinner fa-spin" style={{ color: "#f97316", fontSize: "1.25rem" }} />
+        <span>Verificando sesión...</span>
+      </div>
+    );
+  }
+
+  if (estado === "denegado") {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Outlet />;
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* Acceso público / autenticación */}
+        <Route path="/" element={<Inicio />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+
+        {/* Rutas protegidas: exigen sesión activa */}
+        <Route element={<RutaProtegida />}>
+          <Route element={<MainLayout />}>
+            <Route path="/home" element={<Home />} />
+
+            {/* Arriendo */}
+            <Route path="/arrendar" element={<Arrendar />} />
+            <Route path="/arriendo/agregar" element={<AgregarArriendo />} />
+            <Route path="/historial-arriendo" element={<HistorialArriendo />} />
+
+            {/* Carro */}
+            <Route path="/carrito" element={<CarritoCompra />} />
+            <Route path="/carro/wit" element={<Wit />} />
+
+            {/* InventarioStock */}
+            <Route path="/inventario" element={<InventarioStock />} />
+            <Route path="/inventario/agregar" element={<AgregarStock />} />
+
+            {/* Ofertas */}
+            <Route path="/ofertas" element={<Ofertas />} />
+            <Route path="/ofertas/listado" element={<ListadoOfertas />} />
+
+            {/* Producto y Seguimiento */}
+            <Route path="/productos" element={<ListarProducto />} />
+            <Route path="/productos/agregar" element={<AddProducto />} />
+            <Route path="/seguimiento" element={<Seguimiento />} />
+            <Route path="/seguimiento/formulario" element={<FormularioSeguimiento />} />
+            <Route path="/seguimiento-crud" element={<SeguimientoCrud />} />
+
+            {/* Promocion */}
+            <Route path="/promociones" element={<ListarPromocion />} />
+            <Route path="/promociones/listado" element={<AddPromociones />} />
+
+            {/* Reparacion */}
+            <Route path="/reparacion" element={<ReparacionBicicleta />} />
+            <Route path="/historial-reparacion" element={<HistorialReparacion />} />
+
+            {/* Tecnico */}
+            <Route path="/tecnico/reparaciones" element={<ListadoProductoCorreo />} />
+            <Route path="/correo" element={<EnviarCorreo />} />
+            <Route path="/tecnico/success" element={<CorreoEnviado />} />
+          </Route>
+        </Route>
+
+        {/* Siempre al final */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;

@@ -1,10 +1,13 @@
 ﻿import { useEffect, useState, type ChangeEvent, type SyntheticEvent } from "react";
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import Swal from "sweetalert2";
 import { apiRequest } from "../../services/api";
 
 interface RespuestaSesion {
+  authenticated?: boolean;
+  is_authenticated?: boolean;
   user?: {
+    username?: string;
     is_superuser?: boolean;
     permissions?: string[];
   } | null;
@@ -16,8 +19,10 @@ interface RespuestaAddProducto {
 }
 
 export function AddProducto() {
+  const [menuAbierto, setMenuAbierto] = useState(false);
   const [permisos, setPermisos] = useState<string[]>([]);
   const [esSuperuser, setEsSuperuser] = useState(false);
+  const [usuario, setUsuario] = useState<string>("Usuario");
 
   const [nombreProducto, setNombreProducto] = useState("");
   const [precioProducto, setPrecioProducto] = useState("");
@@ -30,6 +35,9 @@ export function AddProducto() {
       .then((sesion) => {
         setPermisos(sesion.user?.permissions ?? []);
         setEsSuperuser(Boolean(sesion.user?.is_superuser));
+        if (sesion.user?.username) {
+          setUsuario(sesion.user.username);
+        }
       })
       .catch(() => {
         setPermisos([]);
@@ -38,6 +46,12 @@ export function AddProducto() {
   }, []);
 
   const tienePermiso = (perm: string) => esSuperuser || permisos.includes(perm);
+
+  const tienePermisosAdmin =
+    tienePermiso("productos.view_productos") ||
+    tienePermiso("productos.add_producto") ||
+    tienePermiso("productos.add_Promociones") ||
+    tienePermiso("ofertas.add_ofertas");
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const archivo = e.target.files?.[0] ?? null;
@@ -86,244 +100,784 @@ export function AddProducto() {
 
   return (
     <>
+      <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+        crossOrigin="anonymous"
+        referrerPolicy="no-referrer"
+      />
+
       <style>{`
-        .add-producto-page {
-          background-color: #42576b;
+        .add-producto-glass-page {
+          --primary: #f97316;
+          --primary-hover: #ea580c;
+          --bg-main: #0b1120;
+          --bg-secondary: #1e293b;
+          --sidebar-bg: #0f172a;
+          --glass-bg: rgba(15, 23, 42, 0.78);
+          --glass-border: rgba(255, 255, 255, 0.08);
+          --input-bg: rgba(255, 255, 255, 0.08);
+          --input-border: rgba(255, 255, 255, 0.2);
+          --text-main: #f8fafc;
+          --text-muted: #94a3b8;
           min-height: 100vh;
-          padding-bottom: 2rem;
+          background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.09), transparent 45%), var(--bg-main);
+          color: var(--text-main);
+          overflow-x: hidden;
+          font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        .add-producto-page .fa-bicycle {
-          font-size: 30px;
-          color: rgb(246, 255, 0);
+        .add-producto-glass-page * {
+          box-sizing: border-box;
         }
 
-        .add-producto-page .fa-tools {
-          font-size: 30px;
-          color: rgb(250, 103, 235);
+        .add-producto-glass-page .main-container {
+          display: flex;
+          min-height: calc(100vh - 64px);
+          width: 100%;
         }
 
-        .add-producto-page .fa-percentage {
-          font-size: 30px;
-          color: rgb(28, 135, 228);
-        }
-
-        .add-producto-page .sidebar {
-          width: 250px;
-          min-width: 250px;
-          min-height: 772px;
-          background-color: #2c3e50;
-          color: white;
+        /* Sidebar SaaS Profesional */
+        .add-producto-glass-page .sidebar {
+          width: 276px;
+          min-width: 276px;
+          background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+          border-right: 1px solid var(--glass-border);
+          color: var(--text-main);
           display: flex;
           flex-direction: column;
-          padding: 15px;
-          border: solid 3px black;
+          padding: 1.25rem 0.9rem;
+          transition: transform 0.25s ease;
         }
 
-        .add-producto-page .sidebar a {
-          color: white;
+        .add-producto-glass-page .sidebar-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0.25rem 0.5rem 1rem 0.5rem;
+          margin-bottom: 0.5rem;
+          border-bottom: 1px solid var(--glass-border);
+        }
+
+        .add-producto-glass-page .sidebar-title-wrap {
+          display: flex;
+          align-items: center;
+          gap: 0.6rem;
+        }
+
+        .add-producto-glass-page .sidebar-pill {
+          width: 4px;
+          height: 18px;
+          border-radius: 999px;
+          background: linear-gradient(180deg, #f97316, #fb923c);
+          box-shadow: 0 0 12px rgba(249, 115, 22, 0.6);
+        }
+
+        .add-producto-glass-page .sidebar h2 {
+          font-size: 0.95rem;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          color: #f1f5f9;
+          margin: 0;
+        }
+
+        .add-producto-glass-page .sidebar-badge-env {
+          font-size: 0.68rem;
+          font-weight: 700;
+          padding: 0.15rem 0.5rem;
+          border-radius: 999px;
+          background: rgba(249, 115, 22, 0.14);
+          color: #fb923c;
+          border: 1px solid rgba(249, 115, 22, 0.25);
+        }
+
+        .add-producto-glass-page .sidebar-scroll {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: 1.15rem;
+          overflow-y: auto;
+          padding-right: 2px;
+        }
+
+        .add-producto-glass-page .nav-group {
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
+        }
+
+        .add-producto-glass-page .nav-group-label {
+          font-size: 0.68rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: #64748b;
+          padding: 0 0.65rem;
+          margin-bottom: 0.25rem;
+        }
+
+        .add-producto-glass-page .nav-item-link {
+          position: relative;
+          color: var(--text-muted);
           text-decoration: none;
-          padding: 10px;
-          border-radius: 5px;
-          transition: background-color 0.3s;
-        }
-
-        .add-producto-page .sidebar a:hover {
-          background-color: #8a8ba3;
-          border: 1px solid rgb(255, 255, 255);
-        }
-
-        .add-producto-page .sidebar h2 {
-          font-family: 'Montserrat', sans-serif;
-          font-size: 2.5rem;
-          color: #ffffff;
-          text-align: center;
-          margin-top: 50px;
-          border-bottom: 2px solid #ca6565;
-          display: inline-block;
-          padding-bottom: 10px;
-        }
-
-        .add-producto-page .formulario {
-          border: 3px solid rgb(53, 113, 201);
-          width: 15cm;
-          max-width: 100%;
-          margin-left: 280px;
-          margin-top: 20px;
-          padding: 20px;
-          background: linear-gradient(rgba(5, 7, 12, 0.75), rgba(5, 7, 12, 0.75));
-          box-shadow: 0 0 10px rgb(67, 74, 86);
-          border-radius: 8px;
-        }
-
-        .add-producto-page .formulario p {
-          display: inline-block;
-          width: 180px;
-          color: white;
-          font-size: 16px;
-          font-weight: bold;
-          margin-top: 20px;
-          margin-left: 20px;
-        }
-
-        .add-producto-page .formulario input[type="text"],
-        .add-producto-page .formulario input[type="date"],
-        .add-producto-page .formulario input[type="number"],
-        .add-producto-page .formulario input[type="file"],
-        .add-producto-page .formulario select {
-          width: 280px;
-          max-width: 100%;
-          padding: 10px;
-          margin-bottom: 15px;
-          border: none;
-          border-radius: 4px;
-          box-sizing: border-box;
-          background-color: rgba(255, 255, 255, 0.8);
-          color: #333;
-          font-size: 16px;
-        }
-
-        .add-producto-page .formulario input::placeholder,
-        .add-producto-page .formulario select::placeholder {
-          color: #888;
-        }
-
-        .add-producto-page .input-submit-wrap {
-          margin-left: 500px;
-          margin-top: 15px;
-        }
-
-        .add-producto-page .btn-lindo {
-          font-family: 'Montserrat', sans-serif;
-          font-size: 1rem;
+          padding: 0.55rem 0.7rem;
+          border-radius: 10px;
+          font-size: 0.875rem;
           font-weight: 500;
-          color: white;
-          background-color: #18bc9c;
-          border: none;
-          border-radius: 25px;
-          padding: 10px 30px;
-          text-align: center;
-          cursor: pointer;
-          transition: background-color 0.3s ease, transform 0.2s ease;
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          border: 1px solid transparent;
+          transition: all 0.18s ease;
+        }
+
+        .add-producto-glass-page .nav-icon-box {
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 0.85rem;
+          flex-shrink: 0;
+          transition: transform 0.18s ease, background 0.18s ease;
+        }
+
+        .add-producto-glass-page .nav-item-link:hover {
+          color: #f8fafc;
+          background: rgba(255, 255, 255, 0.04);
+          border-color: rgba(255, 255, 255, 0.06);
+          text-decoration: none;
+        }
+
+        .add-producto-glass-page .nav-item-link:hover .nav-icon-box {
+          transform: scale(1.06);
+        }
+
+        .add-producto-glass-page .nav-item-link.active {
+          color: #ffffff;
+          font-weight: 600;
+          background: linear-gradient(90deg, rgba(249, 115, 22, 0.16) 0%, rgba(249, 115, 22, 0.03) 100%);
+          border-color: rgba(249, 115, 22, 0.28);
+        }
+
+        .add-producto-glass-page .nav-item-link.active::before {
+          content: "";
+          position: absolute;
+          left: -1px;
+          top: 20%;
+          bottom: 20%;
+          width: 3px;
+          border-radius: 0 4px 4px 0;
+          background: #f97316;
+        }
+
+        /* Paleta armónica para cajas de íconos */
+        .icon-orange { background: rgba(249, 115, 22, 0.14); color: #fb923c; }
+        .icon-purple { background: rgba(192, 132, 252, 0.14); color: #c084fc; }
+        .icon-amber  { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+        .icon-rose   { background: rgba(244, 63, 94, 0.14);  color: #fb7185; }
+        .icon-emerald{ background: rgba(16, 185, 129, 0.14); color: #34d399; }
+        .icon-sky    { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+        .icon-teal   { background: rgba(20, 184, 166, 0.14); color: #2dd4bf; }
+
+        /* Pie del sidebar */
+        .add-producto-glass-page .sidebar-footer {
+          margin-top: 1rem;
+          padding-top: 0.85rem;
+          border-top: 1px solid var(--glass-border);
+        }
+
+        .add-producto-glass-page .user-card {
+          display: flex;
+          align-items: center;
+          gap: 0.7rem;
+          padding: 0.6rem 0.7rem;
+          border-radius: 12px;
+          background: rgba(255, 255, 255, 0.03);
+          border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .add-producto-glass-page .user-avatar {
+          width: 34px;
+          height: 34px;
+          border-radius: 10px;
+          background: linear-gradient(135deg, #f97316, #ea580c);
+          color: #ffffff;
+          font-weight: 800;
+          font-size: 0.85rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          text-transform: uppercase;
+          flex-shrink: 0;
+        }
+
+        .add-producto-glass-page .user-info {
+          min-width: 0;
+          flex: 1;
+        }
+
+        .add-producto-glass-page .user-name {
+          font-size: 0.82rem;
+          font-weight: 700;
+          color: #f8fafc;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          margin: 0;
+        }
+
+        .add-producto-glass-page .user-role {
+          font-size: 0.72rem;
+          color: #94a3b8;
+          margin: 0;
+          display: flex;
+          align-items: center;
+          gap: 0.35rem;
+        }
+
+        .add-producto-glass-page .status-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #22c55e;
           display: inline-block;
-          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
 
-        .add-producto-page .btn-lindo:hover:not(:disabled) {
-          background-color: #4abea7;
-          transform: scale(1.05);
+        /* Área principal y Formulario */
+        .add-producto-glass-page .page-main {
+          flex: 1;
+          padding: 2rem;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: flex-start;
+          min-width: 0;
         }
 
-        .add-producto-page .btn-lindo:active:not(:disabled) {
-          background-color: #4abea7;
-          transform: scale(0.95);
+        .add-producto-glass-page .formulario {
+          width: 100%;
+          max-width: 620px;
+          background: var(--glass-bg);
+          backdrop-filter: blur(18px);
+          -webkit-backdrop-filter: blur(18px);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 22px;
+          padding: 2.25rem;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+          animation: fadeUp 0.45s ease-out;
         }
 
-        .add-producto-page .btn-lindo:disabled {
+        @keyframes fadeUp {
+          from {
+            opacity: 0;
+            transform: translateY(14px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .add-producto-glass-page .form-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 1rem;
+          padding-bottom: 1.25rem;
+          margin-bottom: 1.5rem;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .add-producto-glass-page .form-title-group {
+          display: flex;
+          align-items: center;
+          gap: 0.85rem;
+        }
+
+        .add-producto-glass-page .form-badge-icon {
+          width: 44px;
+          height: 44px;
+          border-radius: 12px;
+          background: linear-gradient(135deg, var(--primary), #fb923c);
+          color: #ffffff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.2rem;
+          box-shadow: 0 8px 20px -4px rgba(249, 115, 22, 0.45);
+        }
+
+        .add-producto-glass-page .form-title-group h1 {
+          font-size: 1.5rem;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          color: #ffffff;
+          margin: 0;
+        }
+
+        .add-producto-glass-page .form-title-group p {
+          font-size: 0.88rem;
+          color: #cbd5e1;
+          margin: 0.15rem 0 0 0;
+        }
+
+        .add-producto-glass-page .brand-pill {
+          font-size: 0.8rem;
+          font-weight: 700;
+          color: #fdba74;
+          background: rgba(249, 115, 22, 0.14);
+          border: 1px solid rgba(249, 115, 22, 0.35);
+          padding: 0.35rem 0.8rem;
+          border-radius: 999px;
+        }
+
+        .add-producto-glass-page .field-row {
+          margin-bottom: 1.15rem;
+        }
+
+        .add-producto-glass-page .field-row label.field-label {
+          display: block;
+          font-size: 0.86rem;
+          font-weight: 600;
+          color: #e2e8f0;
+          margin-bottom: 0.45rem;
+        }
+
+        .add-producto-glass-page .formulario input[type="text"],
+        .add-producto-glass-page .formulario input[type="number"],
+        .add-producto-glass-page .formulario input[type="file"],
+        .add-producto-glass-page .formulario select,
+        .add-producto-glass-page .formulario textarea {
+          width: 100%;
+          padding: 0.78rem 1rem;
+          background: var(--input-bg);
+          border: 1px solid var(--input-border);
+          border-radius: 12px;
+          color: #ffffff;
+          font-size: 0.94rem;
+          outline: none;
+          transition: all 0.2s ease;
+        }
+
+        .add-producto-glass-page .formulario input[type="file"]::file-selector-button {
+          margin-right: 0.85rem;
+          padding: 0.45rem 0.9rem;
+          border-radius: 8px;
+          border: 1px solid rgba(249, 115, 22, 0.4);
+          background: rgba(249, 115, 22, 0.2);
+          color: #fdba74;
+          font-weight: 600;
+          cursor: pointer;
+          transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .add-producto-glass-page .formulario input[type="file"]::file-selector-button:hover {
+          background: var(--primary);
+          color: #ffffff;
+        }
+
+        .add-producto-glass-page .formulario input::placeholder,
+        .add-producto-glass-page .formulario textarea::placeholder {
+          color: #94a3b8;
+        }
+
+        .add-producto-glass-page .formulario input:focus,
+        .add-producto-glass-page .formulario select:focus,
+        .add-producto-glass-page .formulario textarea:focus {
+          border-color: var(--primary);
+          background: rgba(255, 255, 255, 0.12);
+          box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
+        }
+
+        .add-producto-glass-page .form-actions {
+          margin-top: 1.65rem;
+          display: flex;
+          justify-content: flex-end;
+        }
+
+        .add-producto-glass-page .btn-lindo {
+          width: 100%;
+          height: 46px;
+          font-size: 0.98rem;
+          font-weight: 700;
+          color: #ffffff;
+          background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+          border: none;
+          border-radius: 12px;
+          padding: 0 1.75rem;
+          cursor: pointer;
+          box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.45);
+          transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        .add-producto-glass-page .btn-lindo:hover:not(:disabled) {
+          transform: translateY(-1px);
+          box-shadow: 0 14px 28px -5px rgba(249, 115, 22, 0.6);
+        }
+
+        .add-producto-glass-page .btn-lindo:active:not(:disabled) {
+          transform: translateY(0);
+        }
+
+        .add-producto-glass-page .btn-lindo:disabled {
           opacity: 0.7;
           cursor: not-allowed;
         }
 
+        .add-producto-glass-page .mobile-toggle-btn {
+          display: none;
+          background: var(--sidebar-bg);
+          border: 1px solid var(--glass-border);
+          color: #ffffff;
+          border-radius: 10px;
+          padding: 0.45rem 0.75rem;
+          font-size: 0.9rem;
+          font-weight: 600;
+          margin-bottom: 1rem;
+          align-self: flex-start;
+          gap: 0.5rem;
+          align-items: center;
+          cursor: pointer;
+        }
+
         @media (max-width: 992px) {
-          .add-producto-page .main-container {
-            flex-direction: column;
+          .add-producto-glass-page .mobile-toggle-btn {
+            display: inline-flex;
           }
 
-          .add-producto-page .sidebar {
-            width: 100%;
-            min-width: 100%;
-            min-height: auto;
+          .add-producto-glass-page .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 1050;
+            transform: translateX(-100%);
           }
 
-          .add-producto-page .formulario {
-            margin-left: 0;
-            margin-top: 24px;
+          .add-producto-glass-page .sidebar.show {
+            transform: translateX(0);
           }
 
-          .add-producto-page .input-submit-wrap {
-            margin-left: 0;
-            text-align: center;
+          .add-producto-glass-page .formulario {
+            padding: 1.5rem;
           }
         }
       `}</style>
 
-      <div className="add-producto-page">
-        <div className="main-container d-flex" style={{ border: "3px solid white" }}>
-          <div className="sidebar">
-            <h2>Servicios</h2>
-            <Link to="/home" className="text-decoration-none d-block">
-              <i className="fad fa-home-lg fa-2x" style={{ color: "rgb(229, 255, 0)" }} /> Home
-            </Link>
+      <div className="add-producto-glass-page">
+        <div className="main-container">
+          <aside className={`sidebar ${menuAbierto ? "show" : ""}`} id="sidebarMenu">
+            <div className="sidebar-header">
+              <div className="sidebar-title-wrap">
+                <span className="sidebar-pill" />
+                <h2>Servicios</h2>
+              </div>
+              <span className="sidebar-badge-env">Panel</span>
+            </div>
 
-            {tienePermiso("productos.view_productos") && (
-              <Link to="/correo" className="text-decoration-none d-block">
-                <i className="fad fa-at fa-2x" style={{ color: "#e83e8c" }} /> Confimar reparación
-              </Link>
-            )}
+            <div className="sidebar-scroll">
+              {/* Grupo 1: Operación Principal */}
+              <div className="nav-group">
+                <span className="nav-group-label">Operación</span>
 
-            {tienePermiso("productos.view_productos") && (
-              <Link to="/seguimiento-crud" className="text-decoration-none d-block">
-                <i className="fad fa-exchange-alt fa-2x" style={{ color: "#20c997" }} /> Seguimiento Crud
-              </Link>
-            )}
+                <NavLink
+                  to="/home"
+                  className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                  onClick={() => setMenuAbierto(false)}
+                >
+                  <span className="nav-icon-box icon-sky">
+                    <i className="fas fa-home" />
+                  </span>
+                  <span>Home</span>
+                </NavLink>
 
-            {tienePermiso("productos.add_Promociones") && (
-              <Link to="/promociones/agregar" className="text-decoration-none d-block">
-                <i className="far fa-plus-circle fa-2x" style={{ color: "#26ff00" }} /> Agregar Promociones
-              </Link>
-            )}
+                <NavLink
+                  to="/arrendar"
+                  className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                  onClick={() => setMenuAbierto(false)}
+                >
+                  <span className="nav-icon-box icon-orange">
+                    <i className="fas fa-bicycle" />
+                  </span>
+                  <span>Arriendo de bicicletas</span>
+                </NavLink>
 
-            {tienePermiso("ofertas.add_ofertas") && (
-              <Link to="/ofertas/agregar" className="text-decoration-none d-block">
-                <i className="far fa-plus-circle fa-2x" style={{ color: "#ffffff" }} /> Agregar ofertas
-              </Link>
-            )}
+                <NavLink
+                  to="/reparacion"
+                  className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                  onClick={() => setMenuAbierto(false)}
+                >
+                  <span className="nav-icon-box icon-purple">
+                    <i className="fas fa-tools" />
+                  </span>
+                  <span>Reparaciones</span>
+                </NavLink>
 
-            {tienePermiso("ofertas.add_ofertas") && (
-              <Link to="/inventario" className="text-decoration-none d-block">
-                <i className="fas fa-boxes fa-2x" style={{ color: "#2688ea" }} /> Inventario
-              </Link>
-            )}
+                <NavLink
+                  to="/seguimiento"
+                  className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                  onClick={() => setMenuAbierto(false)}
+                >
+                  <span className="nav-icon-box icon-teal">
+                    <i className="fas fa-search-location" />
+                  </span>
+                  <span>Seguimiento</span>
+                </NavLink>
+              </div>
 
-            {tienePermiso("productos.add_producto") && (
-              <Link to="/inventario/agregar" className="text-decoration-none d-block">
-                <i className="far fa-plus-circle fa-2x" style={{ color: "#00ffb3" }} /> Agregar Inventario
-              </Link>
-            )}
-          </div>
+              {/* Grupo 2: Catálogo y Beneficios */}
+              <div className="nav-group">
+                <span className="nav-group-label">Tienda y Beneficios</span>
 
-          <div>
-            <form onSubmit={handleSubmit}>
-              <div className="formulario">
-                <p>Nombre de producto</p>
+                <NavLink
+                  to="/productos"
+                  className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                  onClick={() => setMenuAbierto(false)}
+                >
+                  <span className="nav-icon-box icon-emerald">
+                    <i className="fas fa-shopping-bag" />
+                  </span>
+                  <span>Productos</span>
+                </NavLink>
+
+                <NavLink
+                  to="/promociones"
+                  className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                  onClick={() => setMenuAbierto(false)}
+                >
+                  <span className="nav-icon-box icon-amber">
+                    <i className="fas fa-fire" />
+                  </span>
+                  <span>Promociones</span>
+                </NavLink>
+
+                <NavLink
+                  to="/ofertas"
+                  className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                  onClick={() => setMenuAbierto(false)}
+                >
+                  <span className="nav-icon-box icon-rose">
+                    <i className="fas fa-percentage" />
+                  </span>
+                  <span>Ofertas</span>
+                </NavLink>
+              </div>
+
+              {/* Grupo 3: Registros */}
+              <div className="nav-group">
+                <span className="nav-group-label">Registros</span>
+
+                <NavLink
+                  to="/historial-arriendo"
+                  className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                  onClick={() => setMenuAbierto(false)}
+                >
+                  <span className="nav-icon-box icon-purple">
+                    <i className="fas fa-history" />
+                  </span>
+                  <span>Historial de arriendo</span>
+                </NavLink>
+
+                <NavLink
+                  to="/historial-reparacion"
+                  className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                  onClick={() => setMenuAbierto(false)}
+                >
+                  <span className="nav-icon-box icon-sky">
+                    <i className="fas fa-history" />
+                  </span>
+                  <span>Historial de reparación</span>
+                </NavLink>
+              </div>
+
+              {/* Grupo 4: Administración (solo visible según permisos) */}
+              {tienePermisosAdmin && (
+                <div className="nav-group">
+                  <span className="nav-group-label">Administración</span>
+
+                  {tienePermiso("productos.view_productos") && (
+                    <NavLink
+                      to="/correo"
+                      className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                      onClick={() => setMenuAbierto(false)}
+                    >
+                      <span className="nav-icon-box icon-rose">
+                        <i className="fas fa-at" />
+                      </span>
+                      <span>Confirmar reparación</span>
+                    </NavLink>
+                  )}
+
+                  {tienePermiso("productos.view_productos") && (
+                    <NavLink
+                      to="/seguimiento-crud"
+                      className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                      onClick={() => setMenuAbierto(false)}
+                    >
+                      <span className="nav-icon-box icon-teal">
+                        <i className="fas fa-exchange-alt" />
+                      </span>
+                      <span>Seguimiento Crud</span>
+                    </NavLink>
+                  )}
+
+                  {tienePermiso("productos.add_producto") && (
+                    <NavLink
+                      to="/productos/agregar"
+                      className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                      onClick={() => setMenuAbierto(false)}
+                    >
+                      <span className="nav-icon-box icon-emerald">
+                        <i className="far fa-plus-circle" />
+                      </span>
+                      <span>Agregar producto</span>
+                    </NavLink>
+                  )}
+
+                  {tienePermiso("productos.add_Promociones") && (
+                    <NavLink
+                      to="/promociones/agregar"
+                      className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                      onClick={() => setMenuAbierto(false)}
+                    >
+                      <span className="nav-icon-box icon-amber">
+                        <i className="far fa-plus-circle" />
+                      </span>
+                      <span>Agregar Promociones</span>
+                    </NavLink>
+                  )}
+
+                  {tienePermiso("ofertas.add_ofertas") && (
+                    <NavLink
+                      to="/ofertas/agregar"
+                      className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                      onClick={() => setMenuAbierto(false)}
+                    >
+                      <span className="nav-icon-box icon-rose">
+                        <i className="far fa-plus-circle" />
+                      </span>
+                      <span>Agregar ofertas</span>
+                    </NavLink>
+                  )}
+
+                  {tienePermiso("ofertas.add_ofertas") && (
+                    <NavLink
+                      to="/inventario"
+                      className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                      onClick={() => setMenuAbierto(false)}
+                    >
+                      <span className="nav-icon-box icon-sky">
+                        <i className="fas fa-boxes" />
+                      </span>
+                      <span>Inventario</span>
+                    </NavLink>
+                  )}
+
+                  {tienePermiso("productos.add_producto") && (
+                    <NavLink
+                      to="/inventario/agregar"
+                      className={({ isActive }) => `nav-item-link ${isActive ? "active" : ""}`}
+                      onClick={() => setMenuAbierto(false)}
+                    >
+                      <span className="nav-icon-box icon-emerald">
+                        <i className="far fa-plus-circle" />
+                      </span>
+                      <span>Agregar Inventario</span>
+                    </NavLink>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="sidebar-footer">
+              <div className="user-card">
+                <div className="user-avatar">{usuario.slice(0, 2)}</div>
+                <div className="user-info">
+                  <p className="user-name">{usuario}</p>
+                  <p className="user-role">
+                    <span className="status-dot" />
+                    {esSuperuser ? "Administrador" : "Cuenta activa"}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <main className="page-main">
+            <button
+              type="button"
+              className="mobile-toggle-btn"
+              onClick={() => setMenuAbierto((prev) => !prev)}
+            >
+              <i className="fas fa-bars" /> Menú de servicios
+            </button>
+
+            <form onSubmit={handleSubmit} className="formulario">
+              <div className="form-top">
+                <div className="form-title-group">
+                  <div className="form-badge-icon">
+                    <i className="fas fa-shopping-bag" />
+                  </div>
+                  <div>
+                    <h1>Agregar Producto</h1>
+                    <p>Publica nuevos artículos en la tienda oficial de MisterBikes</p>
+                  </div>
+                </div>
+                <span className="brand-pill">Tienda</span>
+              </div>
+
+              <div className="field-row">
+                <label className="field-label" htmlFor="id_nombre_producto">
+                  Nombre de producto
+                </label>
                 <input
+                  id="id_nombre_producto"
                   type="text"
                   name="nombreProducto"
                   value={nombreProducto}
                   onChange={(e) => setNombreProducto(e.target.value)}
                   required
                 />
+              </div>
 
-                <p>Precio de producto</p>
+              <div className="field-row">
+                <label className="field-label" htmlFor="id_precio_producto">
+                  Precio de producto
+                </label>
                 <input
+                  id="id_precio_producto"
                   type="number"
                   name="precioProducto"
                   value={precioProducto}
                   onChange={(e) => setPrecioProducto(e.target.value)}
                   required
                 />
+              </div>
 
-                <p>Descripción de producto</p>
+              <div className="field-row">
+                <label className="field-label" htmlFor="id_descripcion_producto">
+                  Descripción de producto
+                </label>
                 <input
+                  id="id_descripcion_producto"
                   type="text"
                   name="descripciónProducto"
                   value={descripcionProducto}
                   onChange={(e) => setDescripcionProducto(e.target.value)}
                   required
                 />
+              </div>
 
-                <p>Imagen</p>
+              <div className="field-row">
+                <label className="field-label" htmlFor="id_imagen_producto">
+                  Imagen
+                </label>
                 <input
+                  id="id_imagen_producto"
                   type="file"
                   name="imagenProducto"
                   accept="image/*"
@@ -331,13 +885,14 @@ export function AddProducto() {
                 />
               </div>
 
-              <div className="input-submit-wrap">
+              <div className="form-actions">
                 <button type="submit" className="btn-lindo" disabled={guardando}>
+                  <i className="fas fa-check-circle me-1" />{" "}
                   {guardando ? "Guardando..." : "Guardar"}
                 </button>
               </div>
             </form>
-          </div>
+          </main>
         </div>
       </div>
     </>

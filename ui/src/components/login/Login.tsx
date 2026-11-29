@@ -56,26 +56,28 @@ export function Login() {
     <>
       <style>{`
         .login-glass-page {
-          --primary: #f97316;
-          --primary-hover: #ea580c;
-          --glass-bg: rgba(15, 23, 42, 0.74);
-          --glass-border: rgba(255, 255, 255, 0.16);
-          --input-bg: rgba(255, 255, 255, 0.08);
-          --input-border: rgba(255, 255, 255, 0.2);
-          --text-main: #f8fafc;
-          --text-muted: #cbd5e1;
-          min-height: 100vh;
-          display: flex;
-          align-items: center;
-          justify-content: flex-start;
-          padding: 2rem 6%;
-          color: var(--text-main);
-          background-repeat: no-repeat;
-          background-size: cover;
-          background-position: center center;
-          background-attachment: fixed;
-          font-family: 'Plus Jakarta Sans', sans-serif;
-        }
+        --primary: #f97316;
+        --primary-hover: #ea580c;
+        --glass-bg: rgba(15, 23, 42, 0.74);
+        --glass-border: rgba(255, 255, 255, 0.16);
+        --input-bg: rgba(255, 255, 255, 0.08);
+        --input-border: rgba(255, 255, 255, 0.2);
+        --text-main: #f8fafc;
+        --text-muted: #cbd5e1;
+        flex: 1;
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 2rem 6%;
+        color: var(--text-main);
+        background-color: #090d16;
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-position: center center;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
 
         .login-glass-page * {
           box-sizing: border-box;
